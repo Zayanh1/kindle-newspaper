@@ -1,0 +1,68 @@
+{% extends 'base.html' %}{% block page %}
+<div style="position: absolute; left: 30px; top: 24px; width: 300px; height: 205px; background: #000; overflow: hidden"><div style="position: absolute; left: -10px; top: 0.5px; font-size: 246px; line-height: 1; font-weight: 700; color: #fff; white-space: nowrap">{{ day }}</div></div>
+<h1 style="position: absolute; left: 350px; top: 26px; margin: 0; font-size: 47px; line-height: 1; font-weight: 700; white-space: nowrap">THE BRIEF</h1>
+{{ m.t(82.1, 30, weekday|upper ~ ' / ' ~ month|upper ~ ' ' ~ year, left=350, b=true) }}
+{{ m.t(121.7, 27, 'No. %03d\u2002/\u2002%d min\u2002/\u2002%s'|format(e.issue, e.minutes, e.notices[0] if e.notices|length == 1 else (e.notices|length ~ " sources missing" if e.notices else e.label)), left=350, w=692) }}
+{{ m.box(350, 157, 692, 3) }}
+{% if e.weather %}{% set w = e.weather %}
+{{ m.t(165.5, 48, w.now_f|round|int ~ '°F', left=350, b=true) }}
+{{ m.t(166.1, 30, '%d° / %d°\u2002·\u2002%d%% rain'|format(w.high_f|round, w.low_f|round, w.rain_pct), left=505) }}
+{{ m.t(201.1, 30, 'Rise ' ~ w.sunrise ~ '\u2002/\u2002Set ' ~ w.sunset, left=505) }}
+{% else %}{{ m.t(181, 30, 'No weather today.', left=350) }}{% endif %}
+{{ m.box(30, 245, 1012, 4) }}
+{% if e.lead %}
+{{ m.t(267.7, 27, e.lead.kicker, left=30, b=true, w=672) }}
+{{ m.h2(28, 305, 61, e.lead.title, 672) }}
+{{ m.p(30, 373, 672, 30, 34, e.lead.summary, 212) }}
+{% else %}{{ m.t(305, 40, 'No lead story today.', left=30, b=true) }}{% endif %}
+{{ m.box(714, 260, 328, 316) }}
+{{ m.t(271.1, 30, 'WORLD', left=729, b=true, c='#fff') }}
+{% for x in e.world[:2] %}{{ m.t(312.1 + 36 * loop.index0, 30, x.front if x.front is defined else x.title, left=729, b=true, c='#fff', w=300) }}
+{% else %}{{ m.t(312.1, 30, 'Nothing today.', left=729, c='#fff') }}{% endfor %}
+{{ m.box(729, 387, 298, 2, '#fff') }}
+{{ m.t(397.1, 30, 'SECURITY', left=729, b=true, c='#fff') }}
+{% for x in e.security[:2] %}{% set y = 70 * loop.index0 %}{{ m.t(436.1 + y, 30, x.title, left=729, b=true, c='#fff', w=300) }}
+{{ m.t(467.1 + y, 30, x.front, left=729, c='#fff', w=300) }}
+{% else %}{{ m.t(436.1, 30, 'Nothing today.', left=729, c='#fff') }}{% endfor %}
+{{ m.box(30, 590, 1012, 4) }}
+{{ m.t(601.2, 38, 'TODAY', left=30, b=true) }}
+{{ m.t(610.7, 27, front.range, right=548) }}
+{% for x in front.ticks %}{{ m.t(x.top, 26, x.text, right=965) }}
+{% endfor %}
+{{ m.timeline(front, 119, 76, 1.6) }}
+{% for x in front.labels %}{{ m.t(x.top, 35, x.title, left=240, b=true, w=284, min=30) }}
+{{ m.t(x.top + 37.3, 30, x.time, left=240) }}
+{% endfor %}
+{% if front.free_box %}{% set f = front.free_box %}{{ m.box(230, f.y, 294, 84) }}
+{{ m.t(f.y + 6.4, 32, f.time, left=242, b=true, c='#fff', w=272) }}
+{{ m.t(f.y + 45.5, 26, 'Longest free · ' ~ f.length, left=242, c='#fff', w=276) }}{% endif %}
+{% if 'calendar' in e.missing %}{{ m.t(674.8, 30, e.missing.calendar, left=240) }}{% endif %}
+{{ m.box(534, 605, 2, 652) }}
+{{ m.t(604.4, 32, 'MARKETS', left=548, b=true) }}
+{% if e.markets %}
+{% for h in holdings %}{% set x = 548 + 251 * (loop.index0 % 2) %}{% set y = 644 + 76 * (loop.index0 // 2) %}{% set c = '#000' if h.down else '#fff' %}
+{{ m.box(x, y, 243, 70, '#fff' if h.down else '#000', 2) }}
+{{ m.t(y + 6.7, 27, h.ticker, left=x + 12, b=true, c=c) }}
+{{ m.t(y + 34.1, 30, h.change, left=x + 12, b=true, c=c, w=112) }}
+{{ m.spark(x + 130, y + 10, 102, 50, h.small, 3.5, c) }}
+{% endfor %}
+{{ m.t(795.1, 30, e.markets.summary, left=548, w=494) }}
+{% else %}{{ m.t(650, 30, e.missing.markets if 'markets' in e.missing else 'No prices today.', left=548) }}{% endif %}
+{{ m.t(831.4, 32, 'TO DO', left=548, b=true) }}
+{% if e.todos %}<div style="position: absolute; left: 548px; top: 869px; width: 494px; border: 2px solid #000; box-sizing: border-box">
+{% for x in e.todos[:3] %}{{ m.todo_row(x.id, x.title, 82, 30, not loop.first) }}{% endfor %}</div>
+{% else %}{{ m.t(880, 30, e.missing.todos if 'todos' in e.missing else 'Nothing on the list.', left=548) }}{% endif %}
+{{ m.t(1128.2, 31, 'REPLY TODAY', left=548, b=true) }}
+{% for x in e.replies[:2] %}{% set l = 548 + 251 * loop.index0 %}{{ m.t(1165.7, 27, x['from'], left=l, b=true, w=240) }}
+{{ m.t(1194.1, 30, x.topic, left=l, w=240) }}
+{% if x.due %}{{ m.t(1227.5, 26, 'By ' ~ x.due, left=l, b=true, w=240) }}{% endif %}
+{% else %}{{ m.t(1170, 30, e.missing.gmail if 'gmail' in e.missing else 'No replies needed.', left=548) }}{% endfor %}
+{% if e.focus %}<div data-action="done:{{ e.focus.id }}" style="box-sizing: border-box; position: absolute; left: 30px; top: 1167px; width: 494px; height: 90px; background: #000; color: #fff; padding: 9px 14px; display: flex; flex-direction: column; justify-content: space-between"><span style="font-size: 26px; line-height: 1; font-weight: 700">ONE THING TODAY</span><span style="display: flex; align-items: center; gap: 13px; font-size: 31px; line-height: 1; font-weight: 700">{{ m.tick(31, '#fff', '#000') }}<span data-w="422" data-min="26" style="white-space: nowrap">{{ e.focus.front }}</span></span></div>{% endif %}
+{{ m.box(30, 1271, 1012, 3) }}
+{{ m.mid(536, 1279.0, 37, quote.text, b=true, w=1000) }}
+{{ m.mid(536, 1320.5, 26, quote.source, w=1000) }}
+<div style="position: absolute; left: 30px; top: 1356px; width: 1012px; height: 88px; background: #000; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); font-size: 30px; font-weight: 700">
+{%- for id, name in [('today','Today'),('world','World'),('security','Security'),('markets','Markets'),('back','Back page')] -%}
+<div data-action="page:{{ id }}" style="color: #fff; display: flex; align-items: center; justify-content: center{% if not loop.first %}; border-left: 2px solid #fff{% endif %}">{{ name }}</div>
+{%- endfor %}</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}{% block page %}
+{% set n_todo = e.todos|length + (1 if e.focus else 0) %}{% set n_ev = e.schedule.events|length %}
+{% set bare = 'calendar' in e.missing and 'todos' in e.missing %}
+{{ m.header('Today', short_date, 'Weather only' if bare else '%d event%s, %d to-do%s'|format(n_ev, '' if n_ev == 1 else 's', n_todo, '' if n_todo == 1 else 's')) }}
+{{ m.t(176.6, 34, 'SCHEDULE', left=30, b=true) }}
+{{ m.t(182.7, 27, today.range, right=556) }}
+{% for x in today.ticks %}{{ m.t(x.top, 26, x.text, right=965) }}
+{% endfor %}
+{{ m.timeline(today, 118, 78, 1.8) }}
+{% for x in today.labels %}{{ m.t(x.top, 35, x.title, left=214, b=true, w=306, min=30) }}
+{{ m.t(x.top + 38.1, 29, x.time, left=214) }}
+{% endfor %}
+{% if today.free_box %}{% set f = today.free_box %}<div style="position: absolute; left: 214px; top: {{ f.y }}px; width: 302px; height: {{ f.h }}px; box-sizing: border-box; background: #000; color: #fff; padding: 0 16px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: {{ 12 if f.h > 100 else 6 }}px; font-size: 28px; line-height: 1; white-space: nowrap"><b style="font-size: {{ 40 if f.h > 100 else 36 }}px">{{ f.length }} free</b><span>{{ f.time }}</span>{% if f.h > 100 and e.schedule.free_block_use %}<span data-w="272" data-min="26">For: {{ e.schedule.free_block_use }}</span>{% endif %}</div>{% endif %}
+{% if 'calendar' in e.missing %}{{ m.t(240, 30, e.missing.calendar, left=214) }}{% endif %}
+{{ m.box(534, 176, 2, 880) }}
+{{ m.t(176.6, 34, 'TO DO', left=548, b=true) }}
+{% if e.todos or e.focus %}<div style="position: absolute; left: 548px; top: 222px; width: 494px; border: 2px solid #000; box-sizing: border-box">
+{%- if e.focus %}{{ m.todo_row(e.focus.id, 'First: ' ~ e.focus.today, 84, 29, false, black=true) }}{% endif %}
+{%- for x in e.todos[:3] %}{{ m.todo_row(x.id, x.title, 84, 29, not loop.first) }}{% endfor %}</div>
+{% else %}{{ m.t(230, 30, e.missing.todos if 'todos' in e.missing else 'Nothing on the list.', left=548) }}{% endif %}
+{{ m.t(582.6, 34, 'REPLY', left=548, b=true) }}
+{% for x in e.replies[:2] %}{% set y = 228 * loop.index0 %}
+{% if not loop.first %}{{ m.box(548, 844, 494, 2) }}{% endif %}
+{{ m.t(630.1 + y, 30, x['from'] ~ (', by ' ~ x.due if x.due else ''), left=548, b=true, w=494) }}
+{{ m.p(548, 668 + y, 494, 29, 34, x.detail, 72 if loop.first else 40) }}
+<div data-action="add:{{ x.id }}" style="box-sizing: border-box; position: absolute; left: 548px; top: {{ 746 if loop.first else 944 }}px; width: 494px; height: 84px; background: #000; color: #fff; font-size: 30px; font-weight: 700; display: flex; align-items: center; justify-content: center">Add to my list</div>
+{% else %}{{ m.t(636, 30, e.missing.gmail if 'gmail' in e.missing else 'No replies needed.', left=548) }}{% endfor %}
+{{ m.box(30, 1062, 1012, 4) }}
+{{ m.t(1076.6, 34, 'WEATHER', left=30, b=true) }}
+{% if e.weather %}{% set w = e.weather %}
+{{ m.t(1124.1, 30, w.sky ~ ', ' ~ w.rain_pct ~ '% rain' if w.sky|length < 10 else w.sky, left=30, w=250 if bars|length > 4 else 300) }}
+{{ m.t(1162.1, 30, 'Sunrise ' ~ w.sunrise, left=30) }}
+{{ m.t(1200.1, 30, 'Sunset ' ~ w.sunset, left=30) }}
+{{ m.t(1245.9, 58, w.now_f|round|int ~ '°F', left=30, b=true) }}
+{{ m.t(1270.1, 30, 'now', left=190 if w.now_f|round|int|string|length < 3 else 218) }}
+{% for b in bars %}{{ m.box(b.x, 1300 - b.h, 40, b.h) }}
+{{ m.mid(b.x + 20, 1269.5 - b.h, 26, b.temp, b=true) }}
+{{ m.mid(b.x + 20, 1307.5, 26, b.hour) }}
+{% endfor %}
+{% else %}{{ m.t(1124.1, 30, 'No weather today.', left=30) }}{% endif %}
+{{ m.box(534, 1078, 2, 258) }}
+{{ m.t(1076.6, 34, 'TOMORROW', left=548, b=true) }}
+{% for x in e.schedule.tomorrow %}<div style="position: absolute; left: 548px; top: {{ 1127.2 + 44 * loop.index0 }}px; font-size: 31px; line-height: 1; white-space: nowrap"><b>{{ x.time }}</b> <span data-w="400" data-min="26">{{ x.title }}</span></div>
+{% else %}{{ m.t(1127.2, 31, e.missing.calendar if 'calendar' in e.missing else 'Nothing scheduled.', left=548) }}{% endfor %}
+{% if e.schedule.due_soon %}{{ m.box(548, 1262, 494, 2) }}
+<div style="position: absolute; left: 548px; top: 1278.1px; font-size: 30px; line-height: 1; white-space: nowrap"><b>Due soon:</b> <span data-w="340" data-min="26">{{ e.schedule.due_soon.title }}, {{ e.schedule.due_soon.when }}</span></div>{% endif %}
+{{ m.nav('today') }}
+{% endblock %}

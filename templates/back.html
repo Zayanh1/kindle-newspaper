@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% block page %}
+{{ m.header('Back page', short_date, 'You’re done') }}
+<div data-quote style="position: absolute; left: 25px; top: 184px; {% if not quote.display %}width: 1012px; {% endif %}font-size: 158px; line-height: 0.94; font-weight: 700; letter-spacing: {{ -6 / 158 }}em; {% if quote.display %}white-space: nowrap{% endif %}">{% if quote.display %}{% for l in quote.display %}{{ l }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% else %}{{ quote.text }}{% endif %}</div>
+{{ m.t(644.4, 32, quote.source, left=30, w=1012) }}
+{{ m.box(30, 700, 1012, 4) }}
+{{ m.t(716.6, 34, 'GOAL', left=30, b=true) }}
+{{ m.p(30, 762, 480, 46, 54, e.back.goal, 246, b=true) }}
+{{ m.box(534, 716, 2, 290) }}
+{{ m.t(716.6, 34, 'CURIOUS', left=548, b=true) }}
+{{ m.p(548, 762, 494, 30, 37, e.back.curious, 244) }}
+{{ m.box(30, 1022, 1012, 314) }}
+<div data-slot="cover" style="position: absolute; left: 48px; top: 1040px; width: 186px; height: 278px; box-sizing: border-box; background: #fff; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 28px; line-height: 1.2">Book<br>cover</div>
+{{ m.t(1057.8, 28, 'KEEP READING', left=262, b=true, c='#fff') }}
+{% if e.back.book %}{% set k = e.back.book %}
+{{ m.t(1095.4, 40, k.title, left=262, b=true, c='#fff', w=762, min=30) }}
+{{ m.t(1146.1, 30, k.detail, left=262, c='#fff', w=762) }}
+<div style="position: absolute; left: 262px; top: 1190px; width: 762px; height: 20px; box-sizing: border-box; background: #000; border: 3px solid #fff"></div>
+{{ m.box(262, 1190, (762 * k.percent / 100)|round|int, 20, '#fff') }}
+{% endif %}
+<div data-action="resume" style="box-sizing: border-box; position: absolute; left: 262px; top: 1228px; width: 762px; height: 90px; background: #fff; color: #000; font-size: 40px; font-weight: 700; display: flex; align-items: center; justify-content: center">Resume my book</div>
+{{ m.nav('back') }}
+{% endblock %}

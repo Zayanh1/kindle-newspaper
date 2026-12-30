@@ -1,0 +1,64 @@
+# Copy this file to config.toml and edit it. config.toml is ignored by git.
+
+timezone = "America/New_York"
+latitude = 38.8977              # weather location, US only (National Weather Service)
+longitude = -77.0365
+
+kindle_email = "your-name@kindle.com"
+model = "sonnet"                # Claude model used for editing
+
+# Sections that print "Not connected yet." Remove "calendar" and "gmail" once those connectors work in your Claude account.
+# There is no to-do source yet, so leave "todos" here.
+not_connected = ["calendar", "gmail", "todos"]
+
+# Any US tickers. The four with the biggest news are printed. Use at least four.
+tickers = ["AAPL", "MSFT", "NVDA", "GOOGL", "AMZN", "VOO"]
+
+[[feeds]]
+topic = "world"
+outlet = "BBC"
+url = "https://feeds.bbci.co.uk/news/world/rss.xml"
+[[feeds]]
+topic = "world"
+outlet = "New York Times"
+url = "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
+[[feeds]]
+topic = "world"
+outlet = "The Guardian"
+url = "https://www.theguardian.com/world/rss"
+[[feeds]]
+topic = "world"
+outlet = "NPR"
+url = "https://feeds.npr.org/1001/rss.xml"
+[[feeds]]
+topic = "world"
+outlet = "Al Jazeera"
+url = "https://www.aljazeera.com/xml/rss/all.xml"
+[[feeds]]
+topic = "world"
+outlet = "CBS News"
+url = "https://www.cbsnews.com/latest/rss/main"
+[[feeds]]
+topic = "world"
+outlet = "ABC News"
+url = "https://feeds.abcnews.com/abcnews/topstories"
+[[feeds]]
+topic = "security"
+outlet = "BleepingComputer"
+url = "https://www.bleepingcomputer.com/feed/"
+[[feeds]]
+topic = "security"
+outlet = "The Hacker News"
+url = "https://feeds.feedburner.com/TheHackersNews"
+[[feeds]]
+topic = "security"
+outlet = "Krebs on Security"
+url = "https://krebsonsecurity.com/feed/"
+[[feeds]]
+topic = "security"
+outlet = "The Record"
+url = "https://therecord.media/feed"
+[[feeds]]
+topic = "security"
+outlet = "Google News"      # each item prints its real publisher
+url = "https://news.google.com/rss/search?q=cybersecurity+when:1d&hl=en-US&gl=US&ceid=US:en"

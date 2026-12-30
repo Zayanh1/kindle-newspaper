@@ -1,0 +1,13 @@
+# Personal settings, secrets and anything made from your accounts
+config.toml
+secrets*
+papers/
+out/
+state.json
+sent.txt
+daily.log
+deny_tools.json
+
+.venv/
+__pycache__/
+.DS_Store

@@ -1,0 +1,47 @@
+{# Every position below is fixed for a 1072 x 1448 screen. w = widest the text may be, min = smallest type size,
+   h = tallest a paragraph may be. render.py trims anything that breaks those limits. #}
+{% macro t(top, fs, text, left=None, right=None, b=false, c='#000', w=None, min=26) -%}
+<div {% if w %}data-w="{{ w }}" data-min="{{ min }}" {% endif %}style="position: absolute; {% if right is not none %}right: {{ right }}px{% else %}left: {{ left }}px{% endif %}; top: {{ top }}px; font-size: {{ fs }}px; line-height: 1; font-weight: {{ 700 if b else 400 }}; color: {{ c }}; white-space: nowrap">{{ text }}</div>
+{%- endmacro %}
+{% macro mid(cx, top, fs, text, b=false, w=None, min=26) -%}
+<div style="position: absolute; left: {{ cx - 500 }}px; width: 1000px; text-align: center; top: {{ top }}px; font-size: {{ fs }}px; line-height: 1; font-weight: {{ 700 if b else 400 }}; white-space: nowrap"><span {% if w %}data-w="{{ w }}" data-min="{{ min }}"{% endif %}>{{ text }}</span></div>
+{%- endmacro %}
+{% macro h2(left, top, fs, text, w, ls=None, c='#000', min=34) -%}
+<h2 data-w="{{ w }}" data-min="{{ min }}" style="position: absolute; left: {{ left }}px; top: {{ top }}px; margin: 0; font-size: {{ fs }}px; line-height: 1; font-weight: 700; {% if ls %}letter-spacing: {{ ls }}px; {% endif %}color: {{ c }}; white-space: nowrap">{{ text }}</h2>
+{%- endmacro %}
+{% macro p(left, top, width, fs, lh, text, h, c='#000', b=false) -%}
+<p data-h="{{ h }}" style="position: absolute; left: {{ left }}px; top: {{ top }}px; width: {{ width }}px; margin: 0; font-size: {{ fs * text_scale }}px; line-height: {{ lh * text_scale }}px; color: {{ c }}; font-weight: {{ 700 if b else 400 }}">{{ text }}</p>
+{%- endmacro %}
+{% macro box(x, y, w, h, c='#000', border=0) -%}
+<div style="position: absolute; left: {{ x }}px; top: {{ y }}px; width: {{ w }}px; height: {{ h }}px; box-sizing: border-box; background: {{ c }}; {% if border %}border: {{ border }}px solid #000{% endif %}"></div>
+{%- endmacro %}
+{% macro spark(x, y, w, h, points, sw, c='#000') -%}
+<svg width="{{ w }}" height="{{ h }}" viewBox="0 0 {{ w }} {{ h }}" style="position: absolute; left: {{ x }}px; top: {{ y }}px"><polyline points="{{ points }}" fill="none" stroke="{{ c }}" stroke-width="{{ sw }}"/></svg>
+{%- endmacro %}
+{% macro tick(size=32, fg='#000', bg='#fff') -%}
+<span data-box style="flex: none; width: {{ size }}px; height: {{ size }}px; box-sizing: border-box; border: 3px solid {{ fg }}; background: {{ bg }}"></span>
+{%- endmacro %}
+{% macro todo_row(id, title, height, fs, line, black=false) -%}
+<div data-action="done:{{ id }}" style="box-sizing: border-box; width: 100%; height: {{ height }}px; display: flex; align-items: center; gap: 15px; padding-left: 10px; {% if black %}background: #000; color: #fff; {% endif %}{% if line %}border-top: 2px solid #000; {% endif %}font-size: {{ fs }}px; font-weight: 700">{{ tick(fg='#fff', bg='#000') if black else tick() }}<span data-w="425" data-min="26" style="white-space: nowrap">{{ title }}</span></div>
+{%- endmacro %}
+{% macro timeline(s, x, w, hatch) -%}
+<svg width="1072" height="1448" viewBox="0 0 1072 1448" style="position: absolute; left: 0; top: 0"><defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M-2 2L2 -2M0 10L10 0M8 12L12 8" stroke="#000" stroke-width="{{ hatch }}"/></pattern></defs><rect x="119" y="{{ s.y0 }}" width="76" height="{{ s.height }}" fill="#fff" stroke="#000" stroke-width="2"/>
+{%- for y in s.lines %}<path d="M119 {{ y }}H195" stroke="#000" stroke-width="1.5"/>{% endfor %}
+{%- if s.free %}<rect x="119" y="{{ s.free.y }}" width="76" height="{{ s.free.h }}" fill="#fff"/><rect x="119" y="{{ s.free.y }}" width="76" height="{{ s.free.h }}" fill="url(#hatch)" stroke="#000" stroke-width="2"/>{% endif %}
+{%- for e in s.blocks %}<rect x="{{ x }}" y="{{ e.y }}" width="{{ w }}" height="{{ e.h }}"/>{% endfor %}
+{%- for y in s.splits %}<path d="M119 {{ y }}H195" stroke="#fff" stroke-width="3"/>{% endfor %}
+{%- for d in s.connectors %}<path d="{{ d }}" fill="none" stroke="#000" stroke-width="2"/>{% endfor %}</svg>
+{%- endmacro %}
+{% macro header(title, right1, right2) -%}
+<div style="position: absolute; left: 30px; top: 24px; width: 170px; height: 122px; background: #000; overflow: hidden"><div style="position: absolute; left: -2px; top: -1px; font-size: 144px; line-height: 1; font-weight: 700; letter-spacing: -4px; color: #fff; white-space: nowrap">{{ day }}</div></div>
+<h1 style="position: absolute; left: 222px; top: 39.1px; margin: 0; font-size: 96px; line-height: 1; font-weight: 700; letter-spacing: -2px; white-space: nowrap">{{ title }}</h1>
+{{ t(48.7, 27, right1, right=30, b=true) }}
+{{ t(88.7, 27, right2, right=30) }}
+{{ box(30, 160, 1012, 4) }}
+{%- endmacro %}
+{% macro nav(current) -%}
+<div style="position: absolute; left: 30px; top: 1356px; width: 1012px; height: 88px; background: #000; border: 2px solid #000; box-sizing: border-box; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); font-size: 29px; font-weight: 700">
+{%- for id, name in [('front','Front'),('today','Today'),('world','World'),('security','Security'),('markets','Markets'),('back','Back')] -%}
+<div data-action="page:{{ id }}" style="{{ 'background: #fff; color: #000' if id == current else 'color: #fff' }}; display: flex; align-items: center; justify-content: center{% if not loop.first %}; border-left: 2px solid #fff{% endif %}">{{ name }}</div>
+{%- endfor %}</div>
+{%- endmacro %}

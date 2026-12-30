@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-29",
+  "issue": 14,
+  "minutes": 6,
+  "label": "Sample edition",
+  "notices": [],
+  "missing": {},
+  "quote_id": "hamlet-2-2",
+  "weather": {
+    "now_f": 44, "high_f": 58, "low_f": 39, "rain_pct": 10, "sky": "Clear",
+    "sunrise": "7:37 am", "sunset": "5:34 pm",
+    "hours": [
+      {"hour": 8, "temp_f": 39}, {"hour": 11, "temp_f": 49}, {"hour": 14, "temp_f": 58},
+      {"hour": 17, "temp_f": 53}, {"hour": 20, "temp_f": 45}
+    ]
+  },
+  "schedule": {
+    "events": [
+      {"title": "Breakfast", "start": "08:00", "end": "08:30"},
+      {"title": "Research", "start": "09:00", "end": "10:00"},
+      {"title": "Team sync", "start": "11:00", "end": "11:45"},
+      {"title": "Workshop", "start": "15:00", "end": "16:00"},
+      {"title": "Dinner", "start": "18:00", "end": "19:00"}
+    ],
+    "free_block_use": "project draft",
+    "tomorrow": [
+      {"time": "10:00", "title": "Study group"},
+      {"time": "13:00", "title": "Mock interview"},
+      {"time": "17:00", "title": "Club meeting"}
+    ],
+    "due_soon": {"title": "project draft", "when": "Friday"}
+  },
+  "focus": {"id": "sample-focus", "front": "Finish a deep-work block.", "today": "one deep-work block"},
+  "todos": [
+    {"id": "sample-todo-1", "title": "Send project draft"},
+    {"id": "sample-todo-2", "title": "Review budget notes"},
+    {"id": "sample-todo-3", "title": "Plan spring trip"}
+  ],
+  "replies": [
+    {"id": "sample-mail-1", "from": "Dr. Example", "topic": "Proposal notes", "due": "noon",
+     "detail": "Wants your notes on the proposal before the workshop."},
+    {"id": "sample-mail-2", "from": "Club lead", "topic": "Team roster", "due": "5 pm",
+     "detail": "Needs the final team roster."}
+  ],
+  "lead": {
+    "kicker": "SPRINGFIELD / LEAD",
+    "title": "Night shuttle pilot",
+    "summary": "Springfield will test three late shuttle routes downtown this winter. City leaders approved the trial yesterday to give people safer rides after work and evening events. Staff will track ridership and costs before deciding whether to keep the service.",
+    "what_happened": "Springfield will test three late shuttle routes downtown this winter. City leaders approved it yesterday.",
+    "why_it_matters": "People get a safer ride home after late shifts and evening events.",
+    "whats_next": "Staff will track riders and costs, then decide whether to keep the service.",
+    "sources": [{"name": "Sample source", "url": "https://example.com/lead"}]
+  },
+  "world": [
+    {"title": "EU rail plan agreed", "text": "Leaders backed a shared plan for faster trains between capitals. Members vote on the money in spring.",
+     "source": {"name": "Sample source", "url": "https://example.com/world-1"}},
+    {"title": "Japan trade talks", "text": "Negotiators say a deal could come in January. Car parts are the last big sticking point.",
+     "source": {"name": "Sample source", "url": "https://example.com/world-2"}},
+    {"title": "Storm satellite launches", "text": "It will spot hurricanes sooner. The first pictures are due within a month.",
+     "source": {"name": "Sample source", "url": "https://example.com/world-3"}}
+  ],
+  "security": [
+    {"title": "Chrome flaw", "kind": "patch", "front": "Users: update.",
+     "who": "Anyone using Chrome on a computer. A bad page is enough.",
+     "do_this": "Update Chrome, then restart it. It takes two minutes.",
+     "why_it_matters": "Attackers are already using it to steal saved logins.",
+     "source": {"name": "Sample source", "url": "https://example.com/security-1"}},
+    {"title": "GitHub token leak", "kind": "know", "front": "Teams: rotate keys.",
+     "who": "Teams that stored access tokens in shared build logs.",
+     "do_this": "Rotate your keys, then clear the old logs.",
+     "why_it_matters": "A leaked token can let someone change your code.",
+     "source": {"name": "Sample source", "url": "https://example.com/security-2"}},
+    {"title": "Fake bank login texts", "kind": "know", "front": "Everyone: ignore it.",
+     "who": "Phone users. The texts say your account closes tonight.",
+     "do_this": "Don’t tap the link. Call your bank instead.",
+     "why_it_matters": "The page copies your password and two-step code.",
+     "source": {"name": "Sample source", "url": "https://example.com/security-3"}}
+  ],
+  "markets": {
+    "session": "Monday’s close",
+    "note": "Sample data",
+    "summary": "Chips rise on orders.",
+    "holdings": [
+      {"ticker": "NVDA", "change_pct": 1.8, "trend": [100, 102, 101, 104, 103, 106, 105, 108], "reason": "Chip orders rose for a third week."},
+      {"ticker": "MSFT", "change_pct": 0.6, "trend": [100, 102, 101, 103, 102, 103, 104, 105], "reason": "Cloud sales beat the forecast."},
+      {"ticker": "AAPL", "change_pct": -0.4, "trend": [106, 104, 105, 103, 104, 101, 102, 100], "reason": "Phone demand looked soft."},
+      {"ticker": "VOO", "change_pct": 0.3, "trend": [100, 101, 100, 102, 103, 102, 104, 105], "reason": "The wider market edged up."}
+    ],
+    "list_title": "COMING UP",
+    "coming_up": [
+      {"when": "Fri", "what": "New Year’s Day, closed"},
+      {"when": "Mon", "what": "Trading resumes"},
+      {"when": "Jan", "what": "Earnings season starts"}
+    ],
+    "worth_knowing": "Your four holdings lean toward tech, so chip news can move most of them on the same day."
+  },
+  "back": {
+    "goal": "Ask one good question today.",
+    "curious": "“Algorithm” comes from the name of al-Khwarizmi, a scholar in ninth-century Baghdad. One of his book titles also gave us “algebra.”",
+    "book": {"title": "Your current book", "detail": "Chapter 7, 42% done", "percent": 42}
+  }
+}

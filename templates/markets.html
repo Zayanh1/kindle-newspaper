@@ -1,0 +1,34 @@
+{% extends 'base.html' %}{% block page %}
+{% if e.markets %}{% set k = e.markets %}
+{{ m.header('Markets', k.session, k.note) }}
+{{ m.h2(28, 181.1, 52, tally, 600, ls=-1) }}
+{{ m.t(196.1, 30, k.summary, right=30, w=430) }}
+{% for h in holdings %}
+{{ m.box(h.x, h.bar_y, h.w, h.bar_h, '#fff' if h.down else '#000', 4) }}
+{{ m.t(h.value_y, 52, h.change, left=h.x, b=true, w=h.w) }}
+{{ m.t(h.name_y, 34, h.ticker, left=h.x, b=true) }}
+{% endfor %}
+{{ m.box(30, base - 2, 1012, 4) }}
+{{ m.box(30, 690, 1012, 4) }}
+{% for h in holdings %}{% set y = 76 * loop.index0 %}
+{% if not loop.first %}{{ m.box(30, 702 + y, 1012, 2) }}{% endif %}
+{{ m.t(722.4 + y, 32, h.ticker, left=30, b=true) }}
+{{ m.spark(150, 714 + y, 190, 56, h.big, 4) }}
+{{ m.t(722.4 + y, 32, h.change, right=592, b=true) }}
+{{ m.t(723.1 + y, 30, h.reason, left=516, w=526) }}
+{% endfor %}
+{{ m.box(30, 1016, 1012, 4) }}
+{{ m.t(1032.6, 34, k.list_title, left=30, b=true) }}
+{% for x in k.coming_up %}<div style="position: absolute; left: 30px; top: {{ 1081.2 + 44 * loop.index0 }}px; font-size: 31px; line-height: 1; white-space: nowrap"><b>{{ x.when }}</b> <span data-w="385" data-min="26">{{ x.what }}</span></div>
+{% else %}{{ m.t(1081.2, 31, 'No other headlines.', left=30) }}{% endfor %}
+{{ m.box(534, 1032, 2, 190) }}
+{{ m.t(1032.6, 34, 'WORTH KNOWING', left=548, b=true) }}
+{{ m.p(548, 1078, 494, 30, 37, k.worth_knowing, 150) }}
+{% else %}
+{{ m.header('Markets', short_date, 'No prices' if 'markets' in e.missing else 'No prices') }}
+{{ m.t(181.1, 52, e.missing.markets if 'markets' in e.missing else 'No prices today.', left=28, b=true) }}
+{% endif %}
+{{ m.box(30, 1240, 1012, 96) }}
+{{ m.t(1272.4, 32, 'Facts only. This page never says buy or sell.', left=48, b=true, c='#fff') }}
+{{ m.nav('markets') }}
+{% endblock %}

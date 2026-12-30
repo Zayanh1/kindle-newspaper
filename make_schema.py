@@ -30,7 +30,7 @@ schema = obj(
         sky=s(24), sunrise=s(8), sunset=s(8),
         hours=arr(obj(hour={"type": "integer", "minimum": 0, "maximum": 23}, temp_f=num), 1, 5))),
     schedule=obj(
-        events=arr(obj(title=s(60), start=clock, end=end_clock), 0, 20),
+        events=arr(obj(title=s(60), start=clock, end=end_clock), 0, 60),
         free_block_use=orNull(s(30)),
         tomorrow=arr(obj(time=clock, title=s(60)), 0, 3),
         due_soon=orNull(obj(title=s(40), when=s(16)))),

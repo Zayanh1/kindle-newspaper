@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 from accounts import read_calendar, read_mail
 from collect import collect
 from edit import edit, personal
+from lock import only_one
 from render import render
 from stocks import session_label, stocks
 
@@ -30,8 +31,8 @@ def markets(market, picks):
     quotes = {q["ticker"]: q for q in market["quotes"]}
     if not picks or not picks["stocks"]:
         top = sorted(quotes.values(), key=lambda q: -abs(q["change_pct"]))[:4]
-        picks = {"stocks": [{"ticker": q["ticker"], "headline": "Headlines not edited today."} for q in top],
-                 "more_headlines": [], "stocks_summary": "Biggest moves today.", "worth_knowing": "No headlines were edited today."}
+        picks = {"stocks": [{"ticker": q["ticker"], "headline": "No headline today."} for q in top],
+                 "more_headlines": [], "stocks_summary": "Biggest moves today.", "worth_knowing": "No stock headlines today."}
     return {"session": session_label(market["quotes"]), "note": "Yahoo Finance", "summary": picks["stocks_summary"],
             "holdings": [{"ticker": x["ticker"], "change_pct": quotes[x["ticker"]]["change_pct"],
                           "trend": quotes[x["ticker"]]["trend"], "reason": x["headline"]} for x in picks["stocks"]],
@@ -42,8 +43,9 @@ def markets(market, picks):
 
 def make(cfg, tz, state, papers, start):
     today = datetime.now(tz).date()
-    # A second run on the same day may reuse today's stories, but never an earlier day's.
-    printed = [u for day, urls in state["printed"].items() if day != today.isoformat() for u in urls]
+    # Skip stories from earlier papers, but only papers that were really sent (if sending is set up at all).
+    sent = (HERE / "sent.txt").read_text().split() if (HERE / "sent.txt").exists() else list(state["printed"])
+    printed = [u for day, urls in state["printed"].items() if day != today.isoformat() and day in sent for u in urls]
     off = {k: "Not connected yet." for k in cfg["not_connected"]}
     notices = []
 
@@ -60,7 +62,7 @@ def make(cfg, tz, state, papers, start):
 
     with ThreadPoolExecutor(4) as pool:
         news_job = pool.submit(collect, cfg, tz, printed)
-        stock_job = pool.submit(stocks, cfg["tickers"], tz, printed)
+        stock_job = pool.submit(stocks, cfg["tickers"], printed)
         day_job = pool.submit(read_calendar, today, tz) if "calendar" not in off else None
         mail_job = pool.submit(read_mail) if "gmail" not in off else None
         raw = news_job.result()
@@ -71,7 +73,9 @@ def make(cfg, tz, state, papers, start):
               f"in {time.monotonic() - start:.0f}s")
         edit_job = pool.submit(edit, raw["news"], market, cfg["model"])
         events, tomorrow = attempt("calendar", "Calendar", day_job, ([], []))
-        mail = attempt("gmail", "Gmail", mail_job, [])
+        mail, more = attempt("gmail", "Gmail", mail_job, ([], False))
+        if more:
+            notices.append("Only the newest 50 emails were read")
         longs = [x for x in events + tomorrow if len(x["title"]) > 16]
         replies = []
         try:
@@ -104,13 +108,21 @@ def make(cfg, tz, state, papers, start):
     edition["minutes"] = max(1, round(len(json.dumps(parts, ensure_ascii=False).split()) / 200))
     save(folder / "edition.json", edition)
     print(f"Edited at {time.monotonic() - start:.0f}s")
-    return folder, edition
+    links = {x["id"]: x["url"] for x in market["news"]} if market else {}
+    picks = stories["stocks"] or {"stocks": [], "more_headlines": []}
+    cited = [i for x in picks["stocks"] for i in x["source_ids"]] + [x["source_id"] for x in picks["more_headlines"]]
+    return folder, edition, [links[i] for i in cited]
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--reuse", action="store_true")
     a = ap.parse_args()
+    with only_one():
+        paper(a)
+
+
+def paper(a):
     cfg = tomllib.loads((HERE / "config.toml").read_text(encoding="utf-8"))
     tz = ZoneInfo(cfg["timezone"])
     papers = HERE / "papers"
@@ -120,15 +132,18 @@ def main():
     start = time.monotonic()
     if a.reuse:
         folder = max(p for p in papers.iterdir() if (p / "edition.json").exists())
+        stock_links = []
         edition = json.loads((folder / "edition.json").read_text(encoding="utf-8"))
     else:
-        folder, edition = make(cfg, tz, state, papers, start)
+        folder, edition, stock_links = make(cfg, tz, state, papers, start)
     count, notes = render(edition, folder)
 
     used = [x["url"] for x in (edition["lead"] or {"sources": []})["sources"]]
     used += [x[k]["url"] for x in edition["world"] + edition["tech"] + edition["security"] for k in ("source", "also") if k in x]
     state["issues"][edition["date"]] = edition["issue"]
-    state["printed"][edition["date"]] = used
+    if not a.reuse:
+        # Today's paper may already have gone out with other stories, so remember both.
+        state["printed"][edition["date"]] = sorted({*state["printed"].get(edition["date"], []), *used, *stock_links})
     for k in state:
         state[k] = {d: state[k][d] for d in sorted(state[k])[-KEEP * 2:]}
     save(state_file, state)
@@ -137,7 +152,7 @@ def main():
         shutil.rmtree(old)
     print(f"Paper ready in {folder} ({count} words, {time.monotonic() - start:.0f}s)")
     for n in notes:
-        print("  note:", n if "shortened" not in n else n[:60])
+        print("  note:", re.sub(r"(shortened|no room): .*", r"\1", n, flags=re.S))      # no titles or email text in the log
 
 
 if __name__ == "__main__":

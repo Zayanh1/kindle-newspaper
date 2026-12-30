@@ -14,6 +14,8 @@ from zoneinfo import ZoneInfo
 
 import certifi
 
+from lock import only_one
+
 HERE = Path(__file__).resolve().parent
 SECRETS, SENT = HERE / "secrets.json", HERE / "sent.txt"
 HOST = ("smtp.gmail.com", 465)
@@ -45,9 +47,12 @@ def setup():
         sys.exit("Google refused that address or app password. Nothing was saved.")
     except (OSError, smtplib.SMTPException) as err:
         sys.exit(f"Could not sign in ({err}). Check the address and app password. Nothing was saved.")
-    SECRETS.touch()
-    lock(SECRETS)
-    SECRETS.write_text(json.dumps(login), encoding="utf-8")
+    new = SECRETS.with_suffix(".new")       # a fresh file, so no permission from an older one survives
+    new.unlink(missing_ok=True)
+    new.touch()
+    lock(new)
+    new.write_text(json.dumps(login), encoding="utf-8")
+    new.replace(SECRETS)
     print("It works, and is saved for the morning run. No email was sent.")
 
 
@@ -58,12 +63,17 @@ def main():
     a = ap.parse_args()
     if a.setup:
         return setup()
+    with only_one():
+        send(a)
+
+
+def send(a):
     cfg = tomllib.loads((HERE / "config.toml").read_text(encoding="utf-8"))
     today = datetime.now(ZoneInfo(cfg["timezone"])).date().isoformat()
     pdf = HERE / "papers" / today / "paper.pdf"
     if not pdf.exists():
         sys.exit("Not sent: there is no paper for today.")
-    if SENT.exists() and SENT.read_text().strip() == today and not (a.again or a.dry_run):
+    if SENT.exists() and today in SENT.read_text().split() and not (a.again or a.dry_run):
         return print("Not sent: today's paper was already sent.")
     login = json.loads(SECRETS.read_text(encoding="utf-8")) if SECRETS.exists() else None
     if not login and not a.dry_run:
@@ -78,10 +88,17 @@ def main():
     if a.dry_run:
         part = next(msg.iter_attachments())
         return print(f"Would send {part.get_filename()} ({pdf.stat().st_size // 1024} KB) to {msg['To']}")
+    # If the connection drops before Gmail confirms, this sends again. Two copies are better than none.
     for attempt in range(3):
         try:
-            with connect(login) as s:
+            s = connect(login)
+            try:
                 s.send_message(msg)
+            finally:
+                try:
+                    s.quit()
+                except (OSError, smtplib.SMTPException):
+                    pass            # the server has already taken or refused the message, so this changes nothing
             break
         except smtplib.SMTPAuthenticationError:
             sys.exit("Not sent: Google refused the app password. Run send.py --setup again.")
@@ -89,7 +106,8 @@ def main():
             if attempt == 2:
                 sys.exit(f"Not sent: {type(err).__name__}: {err}")
             time.sleep(20)
-    SENT.write_text(today)
+    days = SENT.read_text().split() if SENT.exists() else []
+    SENT.write_text("\n".join(sorted({*days, today})[-30:]) + "\n")
     print(f"Sent to {msg['To']}")
 
 

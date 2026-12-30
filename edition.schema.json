@@ -215,7 +215,7 @@
             }
           },
           "minItems": 0,
-          "maxItems": 20
+          "maxItems": 60
         },
         "free_block_use": {
           "anyOf": [

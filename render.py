@@ -50,10 +50,8 @@ TODAY = dict(y0=226, height=814, title_off=-1.2, step=1, first_tick_off=-4.5, al
 
 
 def longest_free(events, lo, hi):
-    if not events:
-        return lo, hi
-    best, end = None, events[0]["b"]
-    for e in events[1:]:
+    best, end = None, lo
+    for e in events + [{"a": hi, "b": hi}]:
         if e["a"] - end > (best[1] - best[0] if best else 0):
             best = (end, e["a"])
         end = max(end, e["b"])
@@ -304,8 +302,10 @@ def render(edition, out, text_scale=1.0):
         warn(f"{words} words, over the {MAX_WORDS} limit")
     (out / "taps.json").write_text(json.dumps(
         {"date": edition["date"], "width": W, "height": H, "pages": page_taps}, indent=1) + "\n")
-    images[0].save(out / "paper.pdf", save_all=True, append_images=images[1:], resolution=300, quality=95,
+    unfinished = out / ".paper.pdf"
+    images[0].save(unfinished, format="PDF", save_all=True, append_images=images[1:], resolution=300, quality=95,
                    title=f"The Brief {edition['date']}")
+    unfinished.replace(out / "paper.pdf")
     with zipfile.ZipFile(out / "paper.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for f in [t["image"] for t in page_taps] + ["taps.json"]:
             z.write(out / f, f)

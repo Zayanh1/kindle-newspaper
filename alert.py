@@ -1,4 +1,4 @@
-"""Phone alerts through ntfy.sh.   python alert.py --test   sends a test notification.
+"""Phone alerts through ntfy.sh.   python alert.py --test   sends a test notification and sets the first alarm.
 
 After every run, tomorrow's alarm is left with ntfy, to go off at alert_at. The next good run cancels it. So the alarm
 also goes off when this computer is off or offline and cannot report anything itself.
@@ -20,17 +20,22 @@ def call(method, topic, name, text=None, **headers):
         return r.read()
 
 
+def set_alarm(cfg, day):
+    hour, minute = map(int, cfg.get("alert_at", "05:00").split(":"))
+    due = day.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    call("POST", cfg["alert_topic"], f"brief-{due:%Y-%m-%d}", "No paper went out this morning. Check that the computer is on and online.",
+         Title="The Brief is late", Priority="high", At=str(int(due.timestamp())))
+    return due
+
+
 def report(cfg, problem=None, now=None):
-    """Call once after each run. problem is None when the paper went out."""
+    """Call once after each run. problem is None when the paper went out. Returns False if tomorrow's alarm is not set."""
     topic = cfg.get("alert_topic")
     if not topic:
-        return
+        return True
     now = now or datetime.now(ZoneInfo(cfg["timezone"]))
-    hour, minute = map(int, cfg.get("alert_at", "05:00").split(":"))
-    tomorrow = (now + timedelta(days=1)).replace(hour=hour, minute=minute, second=0, microsecond=0)
-    steps = [("tomorrow's alarm", lambda: call(
-        "POST", topic, f"brief-{tomorrow:%Y-%m-%d}", "No paper went out this morning. Check that the computer is on and online.",
-        Title="The Brief is late", Priority="high", At=str(int(tomorrow.timestamp()))))]
+    armed = False
+    steps = [("tomorrow's alarm", lambda: set_alarm(cfg, now + timedelta(days=1)))]
     today = f"brief-{now:%Y-%m-%d}"
     if problem:
         steps.append(("the alert", lambda: call("POST", topic, today, problem, Title="The Brief did not go out", Priority="high")))
@@ -40,17 +45,20 @@ def report(cfg, problem=None, now=None):
         for last in (False, True):
             try:
                 step()
+                armed = armed or name == "tomorrow's alarm"
                 break
             except OSError as err:
                 if last:
                     print(f"  ntfy, {name}: {type(err).__name__}: {err}")
+    return armed
 
 
 if __name__ == "__main__":
     if sys.argv[1:] != ["--test"]:
         sys.exit(__doc__)
-    topic = tomllib.loads((HERE / "config.toml").read_text(encoding="utf-8")).get("alert_topic")
-    if not topic:
+    cfg = tomllib.loads((HERE / "config.toml").read_text(encoding="utf-8"))
+    if not cfg.get("alert_topic"):
         sys.exit("Set alert_topic in config.toml first.")
-    call("POST", topic, "brief-test", "Alerts from The Brief work.", Title="The Brief")
-    print("Sent a test notification.")
+    call("POST", cfg["alert_topic"], "brief-test", "Alerts from The Brief work.", Title="The Brief")
+    due = set_alarm(cfg, datetime.now(ZoneInfo(cfg["timezone"])) + timedelta(days=1))
+    print(f"Sent a test notification. The alarm is set for {due:%A at %H:%M}, unless a paper goes out first.")

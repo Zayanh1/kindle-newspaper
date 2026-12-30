@@ -88,13 +88,16 @@ For each: id exactly as given; from (person or organization); topic (what it is 
 they want); due (only if the email states a deadline, written to follow the word "by", such as "noon" or "Friday"; else
 null). US spelling, no em dashes. Character limits: from 15, topic 15, due 10, detail 60."""
 
-MAIL_SCHEMA = obj(titles={"type": "array", "maxItems": 23, "items": s(60)}, replies={"type": "array", "maxItems": 5, "items": obj(**{
+MAIL_SCHEMA = obj(titles={"type": "array", "maxItems": 63, "items": s(60)}, replies={"type": "array", "maxItems": 5, "items": obj(**{
     "id": s(64), "from": s(40), "topic": s(40), "detail": s(140),
     "due": {"anyOf": [s(16), {"type": "null"}]}})})
 
 
-def problems(draft, items, market):
-    out = stock_problems(draft, market)
+ADVICE = re.compile(r"\b(should (you|i|investors)|(buy|sell|hold) (rating|the stock|this stock)|strong buy|price target)\b", re.I)
+
+
+def problems(draft, items):
+    out = []
     cited = draft["lead"]["source_ids"] + [i for x in draft["world"] + draft["tech"] + draft["security"] for i in x["source_ids"]]
     unknown = [i for i in cited if i not in items]
     if unknown:
@@ -129,10 +132,13 @@ def stock_problems(draft, market):
     wrong = [f"{t}/{i}" for t, i in cited if i not in news or news[i]["ticker"] != t]
     if wrong:
         out.append(f"these stock citations do not belong to that ticker: {wrong}")
-    if any(not x["source_ids"] and not x["headline"].startswith("No major headline") for x in draft["stocks"]):
+    if any(not x["source_ids"] and x["headline"] != "No major headline." for x in draft["stocks"]):
         out.append("a stock headline has no source")
     if set(picks) & {x["ticker"] for x in draft["more_headlines"]}:
         out.append("more_headlines must be about other tickers")
+    texts = [x["headline"] for x in draft["stocks"]] + [x["text"] for x in draft["more_headlines"]] + [draft["stocks_summary"], draft["worth_knowing"]]
+    if any(ADVICE.search(x) for x in texts):
+        out.append("stock text must not give or repeat advice")
     return out
 
 
@@ -178,7 +184,9 @@ def edit(news, market, model):
     if not news:
         return plain(news), "No news loaded"
     import jsonschema
-    items = {x["id"]: x for x in news}
+    if market and not market["news"]:
+        market = None           # quiet days have prices but no headlines, and make_paper prints the prices by itself
+    items, usable = {x["id"]: x for x in news}, None
     fields = ("id", "topic", "outlet", "configured", "title", "summary", "published")
     message = json.dumps({
         "news": [{k: x[k] for k in fields} for x in news],
@@ -191,9 +199,9 @@ def edit(news, market, model):
             draft = ask(message + extra, model)
             jsonschema.validate(draft, SCHEMA)
             draft = tidy(draft)
-            wrong = problems(draft, items, market)
+            wrong, wrong_stocks = problems(draft, items), stock_problems(draft, market)
         except (RuntimeError, OSError, subprocess.TimeoutExpired, jsonschema.ValidationError) as err:
-            wrong = [str(err).splitlines()[0]]
+            wrong, wrong_stocks = [str(err).splitlines()[0]], []
         if not wrong:
             lead = {k: v for k, v in draft["lead"].items() if k != "source_ids"}
             lead["sources"] = [source(items[i]) for i in draft["lead"]["source_ids"]]
@@ -201,13 +209,20 @@ def edit(news, market, model):
                 sources = [source(items[i]) for i in x["source_ids"]]
                 return {**{k: v for k, v in x.items() if k != "source_ids"}, "source": sources[0],
                         **({"also": sources[1]} if len(sources) > 1 else {})}
-            return {"lead": lead, "world": [swap(x) for x in draft["world"]],
+            stories = {"lead": lead, "world": [swap(x) for x in draft["world"]],
                     "tech": [swap(x) for x in draft["tech"]],
                     "security": [swap(x) for x in draft["security"]],
-                    "stocks": {k: draft[k] for k in ("stocks", "more_headlines", "stocks_summary", "worth_knowing")},
-                    "goal": draft["goal"], "curious": draft["curious"]}, None
+                    "stocks": None, "goal": draft["goal"], "curious": draft["curious"]}
+            if not wrong_stocks:
+                if market:
+                    stories["stocks"] = {k: draft[k] for k in ("stocks", "more_headlines", "stocks_summary", "worth_knowing")}
+                return stories, None
+            usable = stories    # a mistake in the stock text must not cost the reader the news
+        wrong += wrong_stocks
         print(f"  edit attempt {attempt}: {'; '.join(wrong)}")
         extra = "\n\nYour last answer was rejected by a checker: " + "; ".join(wrong) + ". Fix that."
+    if usable:
+        return usable, "Stock headlines were left out"
     return plain(news), "Printed without editing"
 
 
@@ -215,9 +230,9 @@ def plain(news):
     def pick(topic):
         out, outlets = [], set()
         for x in news:
-            if x["topic"] == topic and x["summary"] and x["outlet"] not in outlets:
+            if x["topic"] == topic and x["outlet"] not in outlets:
                 outlets.add(x["outlet"])
-                out.append(x)
+                out.append({**x, "summary": x["summary"] or f"Read more at {x['outlet']}."})
         return out[:3]
     return {"lead": None,
             "world": [{"title": x["title"][:60], "text": x["summary"][:220], "source": source(x)} for x in pick("world")],
@@ -230,21 +245,29 @@ def plain(news):
             "goal": "Ask one good question today.", "curious": "No curious fact today."}
 
 
+def shorter(title, short):
+    """Claude may only drop words from an event title. Anything else is replaced by the start of the real title."""
+    words = lambda t: re.findall(r"\w+", t.lower())
+    return short if words(short) and set(words(short)) <= set(words(title)) else title[:16].strip()
+
+
 def personal(mail, titles, model):
     """(emails worth a reply, shorter event titles). No tools here either, and separate from the news so neither can influence the other."""
     import jsonschema
     if not mail and not titles:
         return [], []
-    ids = {m["id"] for m in mail}
+    ids = {m["id"]: m for m in mail}
     for attempt in (1, 2):
         try:
             draft = ask(json.dumps({"emails": mail, "titles": titles}, ensure_ascii=False), model, MAIL_PROMPT, MAIL_SCHEMA)
             jsonschema.validate(draft, MAIL_SCHEMA)
             picked = [x["id"] for x in draft["replies"]]
-            if set(picked) <= ids and len(set(picked)) == len(picked) and len(draft["titles"]) == len(titles):
-                return tidy(draft["replies"]), tidy(draft["titles"])
+            if set(picked) <= set(ids) and len(set(picked)) == len(picked) and len(draft["titles"]) == len(titles):
+                replies = [{**x, "from": " ".join(ids[x["id"]]["from"].split())[:40] or "Unknown"} for x in draft["replies"]
+                           if not re.search(r"https?:|www\.", x["topic"] + x["detail"])]
+                return tidy(replies), tidy([shorter(a, b) for a, b in zip(titles, draft["titles"])])
             err = "an email id or the number of titles does not match the input"
         except (RuntimeError, OSError, subprocess.TimeoutExpired, jsonschema.ValidationError) as e:
-            err = str(e).splitlines()[0]
+            err = type(e).__name__      # the message could quote an email, and this goes to the log
         print(f"  mail attempt {attempt}: {err}")
     raise RuntimeError("could not sort the mail")

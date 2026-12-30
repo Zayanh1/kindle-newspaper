@@ -5,6 +5,7 @@ papers/
 out/
 state.json
 sent.txt
+run.lock
 daily.log
 deny_tools.json
 

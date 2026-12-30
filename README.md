@@ -24,7 +24,7 @@ email and stocks, Claude edits them into seven short pages, and the result is em
 ```
 4:30 am
   collect.py, stocks.py   news feeds, weather, prices       plain code
-  accounts.py             Google Calendar, Gmail            Claude session with four read tools
+  accounts.py             Google Calendar, Gmail            Claude session with three read tools
   edit.py                 picks and rewrites the stories    Claude session with no tools
   render.py               HTML -> seven 1072 x 1448 pages     headless Chromium
   send.py                 emails the PDF to the Kindle      Gmail app password
@@ -47,6 +47,8 @@ I run it on Windows 11 and developed it on macOS. Linux and the cron script are 
 
 ## Set up
 
+On macOS or Linux:
+
 ```
 git clone https://github.com/Zayanh1/kindle-newspaper
 cd kindle-newspaper
@@ -56,8 +58,19 @@ python3 -m venv .venv
 cp config.example.toml config.toml
 ```
 
-On Windows use `python` and `.venv\Scripts\` instead of `python3` and `.venv/bin/`. On Linux add `--with-deps` to the
-Playwright line.
+On Windows, in PowerShell:
+
+```
+git clone https://github.com/Zayanh1/kindle-newspaper
+cd kindle-newspaper
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\playwright install --only-shell chromium
+Copy-Item config.example.toml config.toml
+```
+
+On Linux add `--with-deps` to the Playwright line. The steps below use the macOS paths. On Windows, replace `.venv/bin/python`
+with `.venv\Scripts\python`.
 
 1. **Try the design** with no accounts: `.venv/bin/python render.py sample/edition.json --out out`
 2. **Edit `config.toml`**: location, time zone, projects, tickers, feeds and Kindle address.
@@ -66,24 +79,29 @@ Playwright line.
    remove `"calendar"` and `"gmail"` from `not_connected`.
 5. **Set up delivery**: approve the sending address on Amazon (Manage Your Content and Devices > Preferences > Personal
    Document Settings). Create a [Gmail app password](https://myaccount.google.com/apppasswords), which needs 2-step
-   verification. Then run `.venv/bin/python send.py --setup`, and `send.py` to send today's paper.
+   verification. Then run `.venv/bin/python send.py --setup`, and `.venv/bin/python send.py` to send today's
+   paper.
 6. **Get told when it fails** (optional): install the [ntfy](https://ntfy.sh) app and subscribe to a topic with a long random
-   name. Put the name in `alert_topic`, then run `.venv/bin/python alert.py --test`.
-7. **Run it every morning**: on Windows run `install_task.ps1` as administrator. Elsewhere, call `run_daily.sh` from cron.
+   name. Put the name in `alert_topic`, then run `.venv/bin/python alert.py --test`, which also sets the first alarm.
+7. **Run it every morning**: on Windows, open PowerShell as administrator from the same Windows account and run
+   `powershell -ExecutionPolicy Bypass -File install_task.ps1`. Start the task once by hand and read `daily.log`. Elsewhere,
+   call `run_daily.sh` from cron.
 
 ## Privacy and safety
 
-- **Email and news are untrusted text.** The sessions that read them to write the paper have no tools, so an instruction
-  hidden in an email has nothing to act with. Mail and news are edited in separate sessions.
+- **Email and news are untrusted text.** The sessions that write the paper have no tools, so an instruction hidden in an
+  email has nothing to act with. Mail and news are edited in separate sessions. The session that fetches your mail can only
+  search it. A hostile email could at worst make it search more of your mail, and code throws away anything it wasn't asked for.
 - **Accounts are read-only here, but the connectors are not.** Claude's Gmail connector can also send and delete.
-  `accounts.py` allows four read tools, removes every other tool, and stops the session if an unexpected one appears.
+  `accounts.py` allows three read tools, removes every other tool, and stops the session if an unexpected one appears.
   That limit lives in this code, not at Google.
 - **What leaves your computer:** email previews and event titles go to Claude, tickers go to Yahoo Finance, and your
   location goes to the National Weather Service. Alerts go through ntfy.sh and only say that a run failed. The finished paper passes through Gmail and Amazon.
 - **The app password can open the whole mailbox it belongs to.** Use a separate Gmail account just for sending. It is
   stored in `secrets.json`, readable only by you (and administrators on Windows).
-- **AI makes mistakes.** Code checks that every story cites collected items and that the lead has three outlets. It can't
-  check every sentence, so open the original before acting on something.
+- **AI makes mistakes.** Code checks that every story cites collected items and that the lead has three outlets, or is a
+  security story when no event has three. The ban on stock advice is an instruction to the AI plus a check for common phrases.
+  Neither can check every sentence, so open the original before acting on something.
 
 ## Good to know
 

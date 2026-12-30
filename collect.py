@@ -21,7 +21,7 @@ def fetch(url, accept="*/*"):
 def clean(text, limit):
     text = html.unescape(re.sub(r"<[^>]+>", " ", html.unescape(text or "")))
     text = re.sub(r"\s+", " ", text).strip()
-    return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0] + "…"
+    return text if len(text) <= limit else text[:limit - 1].rsplit(" ", 1)[0] + "…"
 
 
 def when(text):
@@ -43,7 +43,7 @@ def read_feed(feed, now):
             continue
         hours = 24 if feed["topic"] == "world" else 48
         url, title = get("link"), clean(get("title"), 200)
-        if not title or not re.match(r"https?://", url) or not timedelta(hours=-1) < now - published < timedelta(hours=hours):
+        if not title or len(url) > 2000 or not re.match(r"https?://", url) or not timedelta(hours=-1) < now - published < timedelta(hours=hours):
             continue
         outlet = feed["outlet"]
         if google:
@@ -66,7 +66,9 @@ def weather(cfg, tz, today):
     temps = [p["temperature"] for _, p in rows]
     hours = [{"hour": t.hour, "temp_f": p["temperature"]} for t, p in rows if t.hour in (8, 11, 14, 17, 20)]
     midday = min(rows, key=lambda r: abs(r[0].hour - 13))[1]
-    clock = lambda key: datetime.fromisoformat(point["astronomicalData"][key]).astimezone(tz).strftime("%I:%M %p").lstrip("0").lower()
+    def clock(key):
+        at = (point.get("astronomicalData") or {}).get(key)
+        return datetime.fromisoformat(at).astimezone(tz).strftime("%I:%M %p").lstrip("0").lower() if at else "n/a"
     return {"now_f": temps[0], "high_f": max(temps), "low_f": min(temps),
             "rain_pct": max(p["probabilityOfPrecipitation"]["value"] or 0 for _, p in rows),
             "sky": clean(midday["shortForecast"], 23), "sunrise": clock("sunrise"), "sunset": clock("sunset"),

@@ -3,8 +3,8 @@
 {% macro t(top, fs, text, left=None, right=None, b=false, c='#000', w=None, min=26) -%}
 <div {% if w %}data-w="{{ w }}" data-min="{{ min }}" {% endif %}style="position: absolute; {% if right is not none %}right: {{ right }}px{% else %}left: {{ left }}px{% endif %}; top: {{ top }}px; font-size: {{ fs }}px; line-height: 1; font-weight: {{ 700 if b else 400 }}; color: {{ c }}; white-space: nowrap">{{ text }}</div>
 {%- endmacro %}
-{% macro mid(cx, top, fs, text, b=false, w=None, min=26) -%}
-<div style="position: absolute; left: {{ cx - 500 }}px; width: 1000px; text-align: center; top: {{ top }}px; font-size: {{ fs }}px; line-height: 1; font-weight: {{ 700 if b else 400 }}; white-space: nowrap"><span {% if w %}data-w="{{ w }}" data-min="{{ min }}"{% endif %}>{{ text }}</span></div>
+{% macro mid(cx, top, fs, text, b=false, w=None, min=26, c='#000') -%}
+<div style="position: absolute; color: {{ c }}; left: {{ cx - 500 }}px; width: 1000px; text-align: center; top: {{ top }}px; font-size: {{ fs }}px; line-height: 1; font-weight: {{ 700 if b else 400 }}; white-space: nowrap"><span {% if w %}data-w="{{ w }}" data-min="{{ min }}"{% endif %}>{{ text }}</span></div>
 {%- endmacro %}
 {% macro h2(left, top, fs, text, w, ls=None, c='#000', min=34) -%}
 <h2 data-w="{{ w }}" data-min="{{ min }}" style="position: absolute; left: {{ left }}px; top: {{ top }}px; margin: 0; font-size: {{ fs }}px; line-height: 1; font-weight: 700; {% if ls %}letter-spacing: {{ ls }}px; {% endif %}color: {{ c }}; white-space: nowrap">{{ text }}</h2>
@@ -18,11 +18,11 @@
 {% macro spark(x, y, w, h, points, sw, c='#000') -%}
 <svg width="{{ w }}" height="{{ h }}" viewBox="0 0 {{ w }} {{ h }}" style="position: absolute; left: {{ x }}px; top: {{ y }}px"><polyline points="{{ points }}" fill="none" stroke="{{ c }}" stroke-width="{{ sw }}"/></svg>
 {%- endmacro %}
-{% macro tick(size=32, fg='#000', bg='#fff') -%}
-<span data-box style="flex: none; width: {{ size }}px; height: {{ size }}px; box-sizing: border-box; border: 3px solid {{ fg }}; background: {{ bg }}"></span>
+{% macro row(n, title, height, fs, line, black=false) -%}
+<div style="box-sizing: border-box; width: 100%; height: {{ height }}px; display: flex; align-items: center; gap: 16px; padding-left: 14px; {% if black %}background: #000; color: #fff; {% endif %}{% if line %}border-top: 2px solid #000; {% endif %}font-size: {{ fs }}px; font-weight: 700">{% if n %}<span style="font-weight: 400">{{ n }}</span>{% endif %}<span data-w="425" data-min="26" style="white-space: nowrap">{{ title }}</span></div>
 {%- endmacro %}
-{% macro todo_row(id, title, height, fs, line, black=false) -%}
-<div data-action="done:{{ id }}" style="box-sizing: border-box; width: 100%; height: {{ height }}px; display: flex; align-items: center; gap: 15px; padding-left: 10px; {% if black %}background: #000; color: #fff; {% endif %}{% if line %}border-top: 2px solid #000; {% endif %}font-size: {{ fs }}px; font-weight: 700">{{ tick(fg='#fff', bg='#000') if black else tick() }}<span data-w="425" data-min="26" style="white-space: nowrap">{{ title }}</span></div>
+{% macro joke(x, y, w, h, joke) -%}
+<div data-panel style="position: absolute; left: {{ x }}px; top: {{ y }}px; width: {{ w }}px; height: {{ h }}px; box-sizing: border-box; overflow: hidden; background: #000; color: #fff; padding: 18px 24px; display: flex; flex-direction: column; justify-content: center; gap: 18px"><span style="font-size: 36px; line-height: 1.2">{{ joke.setup }}</span><span style="font-size: 60px; line-height: 1.06; font-weight: 700; letter-spacing: -0.02em">{{ joke.punchline }}</span></div>
 {%- endmacro %}
 {% macro timeline(s, x, w, hatch) -%}
 <svg width="1072" height="1448" viewBox="0 0 1072 1448" style="position: absolute; left: 0; top: 0"><defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M-2 2L2 -2M0 10L10 0M8 12L12 8" stroke="#000" stroke-width="{{ hatch }}"/></pattern></defs><rect x="119" y="{{ s.y0 }}" width="76" height="{{ s.height }}" fill="#fff" stroke="#000" stroke-width="2"/>
@@ -38,10 +38,4 @@
 {{ t(48.7, 27, right1, right=30, b=true) }}
 {{ t(88.7, 27, right2, right=30) }}
 {{ box(30, 160, 1012, 4) }}
-{%- endmacro %}
-{% macro nav(current) -%}
-<div style="position: absolute; left: 30px; top: 1356px; width: 1012px; height: 88px; background: #000; border: 2px solid #000; box-sizing: border-box; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); font-size: 26px; font-weight: 700">
-{%- for id, name in [('front','Front'),('today','Today'),('world','World'),('tech','Tech'),('security','Security'),('markets','Markets'),('back','Back')] -%}
-<div data-action="page:{{ id }}" style="{{ 'background: #fff; color: #000' if id == current else 'color: #fff' }}; display: flex; align-items: center; justify-content: center{% if not loop.first %}; border-left: 2px solid #fff{% endif %}">{{ name }}</div>
-{%- endfor %}</div>
 {%- endmacro %}

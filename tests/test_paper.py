@@ -31,13 +31,12 @@ class Pages(unittest.TestCase):
                     sizes.add(image.size)
             self.assertEqual(sizes, {(1072, 1448)})
             self.assertEqual(len(list(Path(out).glob("*.png"))), 7)
-            return words, notes, json.loads((Path(out) / "taps.json").read_text())
+            return words, notes
 
     def test_sample_fits_without_trimming(self):
-        words, notes, taps = self.paper()
+        words, notes = self.paper()
         self.assertEqual(notes, [])
         self.assertLess(words, render.MAX_WORDS)
-        self.assertIn("resume", [t["action"] for t in taps["pages"][-1]["taps"]])
 
     def test_long_text_and_busy_day(self):
         def change(e):
@@ -58,7 +57,6 @@ class Pages(unittest.TestCase):
             e.update(weather=None, focus=None, lead=None, markets=None, projects=[], replies=[], world=[], tech=[], security=[],
                      notices=["Gmail did not load"], missing={"gmail": "Did not load today."})
             e["schedule"] = {"events": [], "free_block_use": None, "tomorrow": [], "due_soon": None}
-            e["back"]["book"] = None
         self.paper(change)
 
     def test_larger_text(self):
@@ -94,10 +92,11 @@ class Jokes(unittest.TestCase):
             browser = p.chromium.launch()
             page = browser.new_page(viewport={"width": render.W, "height": render.H})
             for joke in jokes:
-                html = back.get_template("back.html").render(e={**SAMPLE, "joke": joke}, day=1, short_date="Monday, Jan 1",
+                html = back.get_template("back.html").render(e={**SAMPLE, "joke": joke, "more_jokes": [joke] * 3}, day=1, short_date="Monday, Jan 1",
                                                              text_scale=1, font_url=(ROOT / "templates/fonts/Inter.woff2").as_uri())
                 file = Path(out) / "back.html"
-                file.write_text(html, encoding="utf-8")
+                small = back.from_string("{% import 'macros.html' as m %}{{ m.joke(0, 0, 494, 265, j) }}").render(j=joke, text_scale=1)
+                file.write_text(html + small, encoding="utf-8")
                 page.goto(file.as_uri())
                 page.evaluate("document.fonts.load('700 30px Inter')")
                 self.assertEqual([n for n in page.evaluate(render.FIT_JS) if joke["setup"] in n], [], joke)

@@ -48,19 +48,15 @@
 {% else %}{{ m.t(650, 30, e.missing.markets if 'markets' in e.missing else 'No prices today.', left=548) }}{% endif %}
 {{ m.t(831.4, 32, 'PROJECTS', left=548, b=true) }}
 {% if e.projects %}<div style="position: absolute; left: 548px; top: 869px; width: 494px; border: 2px solid #000; box-sizing: border-box">
-{% for x in e.projects[:3] %}{{ m.todo_row(x.id, x.title, 82, 30, not loop.first) }}{% endfor %}</div>
+{% for x in e.projects[:3] %}{{ m.row(loop.index, x.title, 82, 32, not loop.first) }}{% endfor %}</div>
 {% else %}{{ m.t(880, 30, 'Nothing on the list.', left=548) }}{% endif %}
 {{ m.t(1128.2, 31, 'REPLY TODAY', left=548, b=true) }}
 {% for x in e.replies[:2] %}{% set l = 548 + 251 * loop.index0 %}{{ m.t(1165.7, 27, x['from'], left=l, b=true, w=240) }}
 {{ m.t(1194.1, 30, x.topic, left=l, w=240) }}
 {% if x.due %}{{ m.t(1227.5, 26, 'By ' ~ x.due, left=l, b=true, w=240) }}{% endif %}
 {% else %}{{ m.t(1170, 30, e.missing.gmail if 'gmail' in e.missing else 'No replies needed.', left=548) }}{% endfor %}
-{% if e.focus %}<div data-action="done:{{ e.focus.id }}" style="box-sizing: border-box; position: absolute; left: 30px; top: 1167px; width: 494px; height: 90px; background: #000; color: #fff; padding: 9px 14px; display: flex; flex-direction: column; justify-content: space-between"><span style="font-size: 26px; line-height: 1; font-weight: 700">ONE THING TODAY</span><span style="display: flex; align-items: center; gap: 13px; font-size: 31px; line-height: 1; font-weight: 700">{{ m.tick(31, '#fff', '#000') }}<span data-w="422" data-min="26" style="white-space: nowrap">{{ e.focus.front }}</span></span></div>{% endif %}
-{{ m.box(30, 1271, 1012, 3) }}
-{{ m.mid(536, 1279.0, 37, e.joke.setup, b=true, w=1000) }}
-{{ m.mid(536, 1320.5, 26, 'Answer on the back page', w=1000) }}
-<div style="position: absolute; left: 30px; top: 1356px; width: 1012px; height: 88px; background: #000; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); font-size: 28px; font-weight: 700">
-{%- for id, name in [('today','Today'),('world','World'),('tech','Tech'),('security','Security'),('markets','Markets'),('back','Back page')] -%}
-<div data-action="page:{{ id }}" style="color: #fff; display: flex; align-items: center; justify-content: center{% if not loop.first %}; border-left: 2px solid #fff{% endif %}">{{ name }}</div>
-{%- endfor %}</div>
+{% if e.focus %}<div style="box-sizing: border-box; position: absolute; left: 30px; top: 1167px; width: 494px; height: 90px; background: #000; color: #fff; padding: 9px 14px; display: flex; flex-direction: column; justify-content: space-between"><span style="font-size: 26px; line-height: 1; font-weight: 700">ONE THING TODAY</span><span style="display: flex; align-items: center; gap: 13px; font-size: 31px; line-height: 1; font-weight: 700"><span data-w="460" data-min="26" style="white-space: nowrap">{{ e.focus.front }}</span></span></div>{% endif %}
+{{ m.box(30, 1280, 1012, 138) }}
+{{ m.mid(536, 1307, 46, e.joke.setup, b=true, w=964, c='#fff') }}
+{{ m.mid(536, 1370, 28, 'Answer on the back page', w=964, c='#fff') }}
 {% endblock %}

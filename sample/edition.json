@@ -5,42 +5,137 @@
   "label": "Sample edition",
   "notices": [],
   "missing": {},
-  "joke": {"setup": "Why don’t scientists trust atoms?", "punchline": "Because they make up everything."},
+  "joke": {
+    "setup": "Why don’t scientists trust atoms?",
+    "punchline": "Because they make up everything."
+  },
+  "more_jokes": [
+    {
+      "setup": "Why can’t your nose be 12 inches long?",
+      "punchline": "Because then it’d be a foot!"
+    },
+    {
+      "setup": "How do you make a tissue dance?",
+      "punchline": "You put a little boogie on it."
+    },
+    {
+      "setup": "Why did the designer break up with their font?",
+      "punchline": "Because it wasn’t their type."
+    }
+  ],
   "weather": {
-    "now_f": 44, "high_f": 58, "low_f": 39, "rain_pct": 10, "sky": "Clear",
-    "sunrise": "7:37 am", "sunset": "5:34 pm",
+    "now_f": 44,
+    "high_f": 58,
+    "low_f": 39,
+    "rain_pct": 10,
+    "sky": "Clear",
+    "sunrise": "7:37 am",
+    "sunset": "5:34 pm",
     "hours": [
-      {"hour": 8, "temp_f": 39}, {"hour": 11, "temp_f": 49}, {"hour": 14, "temp_f": 58},
-      {"hour": 17, "temp_f": 53}, {"hour": 20, "temp_f": 45}
+      {
+        "hour": 8,
+        "temp_f": 39
+      },
+      {
+        "hour": 11,
+        "temp_f": 49
+      },
+      {
+        "hour": 14,
+        "temp_f": 58
+      },
+      {
+        "hour": 17,
+        "temp_f": 53
+      },
+      {
+        "hour": 20,
+        "temp_f": 45
+      }
     ]
   },
   "schedule": {
     "events": [
-      {"title": "Breakfast", "start": "08:00", "end": "08:30"},
-      {"title": "Research", "start": "09:00", "end": "10:00"},
-      {"title": "Team sync", "start": "11:00", "end": "11:45"},
-      {"title": "Workshop", "start": "15:00", "end": "16:00"},
-      {"title": "Dinner", "start": "18:00", "end": "19:00"}
+      {
+        "title": "Breakfast",
+        "start": "08:00",
+        "end": "08:30"
+      },
+      {
+        "title": "Research",
+        "start": "09:00",
+        "end": "10:00"
+      },
+      {
+        "title": "Team sync",
+        "start": "11:00",
+        "end": "11:45"
+      },
+      {
+        "title": "Workshop",
+        "start": "15:00",
+        "end": "16:00"
+      },
+      {
+        "title": "Dinner",
+        "start": "18:00",
+        "end": "19:00"
+      }
     ],
     "free_block_use": "project draft",
     "tomorrow": [
-      {"time": "10:00", "title": "Study group"},
-      {"time": "13:00", "title": "Mock interview"},
-      {"time": "17:00", "title": "Club meeting"}
+      {
+        "time": "10:00",
+        "title": "Study group"
+      },
+      {
+        "time": "13:00",
+        "title": "Mock interview"
+      },
+      {
+        "time": "17:00",
+        "title": "Club meeting"
+      }
     ],
-    "due_soon": {"title": "project draft", "when": "Friday"}
+    "due_soon": {
+      "title": "project draft",
+      "when": "Friday"
+    }
   },
-  "focus": {"id": "sample-focus", "front": "Finish a deep-work block.", "today": "one deep-work block"},
+  "focus": {
+    "id": "sample-focus",
+    "front": "Finish a deep-work block.",
+    "today": "one deep-work block"
+  },
   "projects": [
-    {"id": "sample-project-1", "title": "Weather station"},
-    {"id": "sample-project-2", "title": "Recipe website"},
-    {"id": "sample-project-3", "title": "Photo archive"}
+    {
+      "id": "sample-project-1",
+      "title": "Weather station"
+    },
+    {
+      "id": "sample-project-2",
+      "title": "Recipe website"
+    },
+    {
+      "id": "sample-project-3",
+      "title": "Photo archive"
+    }
   ],
   "replies": [
-    {"id": "sample-mail-1", "from": "Dr. Example", "topic": "Proposal notes", "due": "noon",
-     "detail": "Wants your notes on the proposal before the workshop."},
-    {"id": "sample-mail-2", "from": "Club lead", "topic": "Team roster", "due": "5 pm",
-     "detail": "Needs the final team roster."}
+    {
+      "id": "sample-mail-1",
+      "from": "Dr. Example",
+      "topic": "Proposal notes",
+      "due": "noon",
+      "detail": "Wants your notes on the proposal before the workshop."
+    },
+    {
+      "id": "sample-mail-2",
+      "from": "Club lead",
+      "topic": "Team roster",
+      "due": "5 pm",
+      "detail": "Needs the final team roster."
+    }
   ],
   "lead": {
     "kicker": "SPRINGFIELD / LEAD",
@@ -49,65 +144,191 @@
     "what_happened": "Springfield will test three late shuttle routes downtown this winter. City leaders approved it yesterday.",
     "why_it_matters": "People get a safer ride home after late shifts and evening events.",
     "whats_next": "Staff will track riders and costs, then decide whether to keep the service.",
-    "sources": [{"name": "Sample source", "url": "https://example.com/lead"}]
+    "sources": [
+      {
+        "name": "Sample source",
+        "url": "https://example.com/lead"
+      }
+    ]
   },
   "world": [
-    {"title": "EU rail plan agreed", "text": "Leaders backed a shared plan for faster trains between capitals. Members vote on the money in spring.",
-     "source": {"name": "Sample source", "url": "https://example.com/world-1"}},
-    {"title": "Japan trade talks", "text": "Negotiators say a deal could come in January. Car parts are the last big sticking point.",
-     "source": {"name": "Sample source", "url": "https://example.com/world-2"}},
-    {"title": "Storm satellite launches", "text": "It will spot hurricanes sooner. The first pictures are due within a month.",
-     "source": {"name": "Sample source", "url": "https://example.com/world-3"}}
+    {
+      "title": "EU rail plan agreed",
+      "text": "Leaders backed a shared plan for faster trains between capitals. Members vote on the money in spring.",
+      "source": {
+        "name": "Sample source",
+        "url": "https://example.com/world-1"
+      }
+    },
+    {
+      "title": "Japan trade talks",
+      "text": "Negotiators say a deal could come in January. Car parts are the last big sticking point.",
+      "source": {
+        "name": "Sample source",
+        "url": "https://example.com/world-2"
+      }
+    },
+    {
+      "title": "Storm satellite launches",
+      "text": "It will spot hurricanes sooner. The first pictures are due within a month.",
+      "source": {
+        "name": "Sample source",
+        "url": "https://example.com/world-3"
+      }
+    }
   ],
   "tech": [
-    {"title": "Small AI model runs offline", "front": "Offline AI model", "text": "A research group released a language model that runs on an ordinary laptop without a connection. Anyone can download it for free.",
-     "why_it_matters": "Private notes and code could stay on your own computer.",
-     "source": {"name": "Sample source", "url": "https://example.com/tech-1"}},
-    {"title": "Phone makers share a charger", "front": "One charger deal", "text": "Five companies agreed on one fast-charging standard. The first phones that use it are planned for summer.",
-     "why_it_matters": "One cable could charge most new phones at full speed.",
-     "source": {"name": "Sample source", "url": "https://example.com/tech-2"}},
-    {"title": "City tests AI bus schedules", "front": "AI bus schedules", "text": "Software will adjust ten bus routes each hour using passenger counts. Drivers can overrule it at any time.",
-     "why_it_matters": "Shorter waits are likely if the counts are right.",
-     "source": {"name": "Sample source", "url": "https://example.com/tech-3"}}
+    {
+      "title": "Small AI model runs offline",
+      "front": "Offline AI model",
+      "text": "A research group released a language model that runs on an ordinary laptop without a connection. Anyone can download it for free.",
+      "why_it_matters": "Private notes and code could stay on your own computer.",
+      "source": {
+        "name": "Sample source",
+        "url": "https://example.com/tech-1"
+      }
+    },
+    {
+      "title": "Phone makers share a charger",
+      "front": "One charger deal",
+      "text": "Five companies agreed on one fast-charging standard. The first phones that use it are planned for summer.",
+      "why_it_matters": "One cable could charge most new phones at full speed.",
+      "source": {
+        "name": "Sample source",
+        "url": "https://example.com/tech-2"
+      }
+    },
+    {
+      "title": "City tests AI bus schedules",
+      "front": "AI bus schedules",
+      "text": "Software will adjust ten bus routes each hour using passenger counts. Drivers can overrule it at any time.",
+      "why_it_matters": "Shorter waits are likely if the counts are right.",
+      "source": {
+        "name": "Sample source",
+        "url": "https://example.com/tech-3"
+      }
+    }
   ],
   "security": [
-    {"title": "Chrome flaw", "kind": "patch",
-     "who": "Anyone using Chrome on a computer. A bad page is enough.",
-     "do_this": "Update Chrome, then restart it. It takes two minutes.",
-     "why_it_matters": "Attackers are already using it to steal saved logins.",
-     "source": {"name": "Sample source", "url": "https://example.com/security-1"}},
-    {"title": "GitHub token leak", "kind": "know",
-     "who": "Teams that stored access tokens in shared build logs.",
-     "do_this": "Rotate your keys, then clear the old logs.",
-     "why_it_matters": "A leaked token can let someone change your code.",
-     "source": {"name": "Sample source", "url": "https://example.com/security-2"}},
-    {"title": "Fake bank login texts", "kind": "know",
-     "who": "Phone users. The texts say your account closes tonight.",
-     "do_this": "Don’t tap the link. Call your bank instead.",
-     "why_it_matters": "The page copies your password and two-step code.",
-     "source": {"name": "Sample source", "url": "https://example.com/security-3"}}
+    {
+      "title": "Chrome flaw",
+      "kind": "patch",
+      "who": "Anyone using Chrome on a computer. A bad page is enough.",
+      "do_this": "Update Chrome, then restart it. It takes two minutes.",
+      "why_it_matters": "Attackers are already using it to steal saved logins.",
+      "source": {
+        "name": "Sample source",
+        "url": "https://example.com/security-1"
+      }
+    },
+    {
+      "title": "GitHub token leak",
+      "kind": "know",
+      "who": "Teams that stored access tokens in shared build logs.",
+      "do_this": "Rotate your keys, then clear the old logs.",
+      "why_it_matters": "A leaked token can let someone change your code.",
+      "source": {
+        "name": "Sample source",
+        "url": "https://example.com/security-2"
+      }
+    },
+    {
+      "title": "Fake bank login texts",
+      "kind": "know",
+      "who": "Phone users. The texts say your account closes tonight.",
+      "do_this": "Don’t tap the link. Call your bank instead.",
+      "why_it_matters": "The page copies your password and two-step code.",
+      "source": {
+        "name": "Sample source",
+        "url": "https://example.com/security-3"
+      }
+    }
   ],
   "markets": {
     "session": "Monday’s close",
     "note": "Sample data",
     "summary": "Chips rise on orders.",
     "holdings": [
-      {"ticker": "NVDA", "change_pct": 1.8, "trend": [100, 102, 101, 104, 103, 106, 105, 108], "reason": "Chip orders rose for a third week."},
-      {"ticker": "MSFT", "change_pct": 0.6, "trend": [100, 102, 101, 103, 102, 103, 104, 105], "reason": "Cloud sales beat the forecast."},
-      {"ticker": "AAPL", "change_pct": -0.4, "trend": [106, 104, 105, 103, 104, 101, 102, 100], "reason": "Phone demand looked soft."},
-      {"ticker": "VOO", "change_pct": 0.3, "trend": [100, 101, 100, 102, 103, 102, 104, 105], "reason": "The wider market edged up."}
+      {
+        "ticker": "NVDA",
+        "change_pct": 1.8,
+        "trend": [
+          100,
+          102,
+          101,
+          104,
+          103,
+          106,
+          105,
+          108
+        ],
+        "reason": "Chip orders rose for a third week."
+      },
+      {
+        "ticker": "MSFT",
+        "change_pct": 0.6,
+        "trend": [
+          100,
+          102,
+          101,
+          103,
+          102,
+          103,
+          104,
+          105
+        ],
+        "reason": "Cloud sales beat the forecast."
+      },
+      {
+        "ticker": "AAPL",
+        "change_pct": -0.4,
+        "trend": [
+          106,
+          104,
+          105,
+          103,
+          104,
+          101,
+          102,
+          100
+        ],
+        "reason": "Phone demand looked soft."
+      },
+      {
+        "ticker": "VOO",
+        "change_pct": 0.3,
+        "trend": [
+          100,
+          101,
+          100,
+          102,
+          103,
+          102,
+          104,
+          105
+        ],
+        "reason": "The wider market edged up."
+      }
     ],
     "list_title": "COMING UP",
     "coming_up": [
-      {"when": "Fri", "what": "New Year’s Day, closed"},
-      {"when": "Mon", "what": "Trading resumes"},
-      {"when": "Jan", "what": "Earnings season starts"}
+      {
+        "when": "Fri",
+        "what": "New Year’s Day, closed"
+      },
+      {
+        "when": "Mon",
+        "what": "Trading resumes"
+      },
+      {
+        "when": "Jan",
+        "what": "Earnings season starts"
+      }
     ],
     "worth_knowing": "Your four holdings lean toward tech, so chip news can move most of them on the same day."
   },
   "back": {
     "goal": "Ask one good question today.",
-    "curious": "“Algorithm” comes from the name of al-Khwarizmi, a scholar in ninth-century Baghdad. One of his book titles also gave us “algebra.”",
-    "book": {"title": "Your current book", "detail": "Chapter 7, 42% done", "percent": 42}
+    "curious": "“Algorithm” comes from the name of al-Khwarizmi, a scholar in ninth-century Baghdad. One of his book titles also gave us “algebra.”"
   }
 }

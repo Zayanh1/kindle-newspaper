@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn edition.json into the paper: seven grayscale PNGs, taps.json, paper.pdf and paper.zip.
+"""Turn edition.json into the paper: seven grayscale PNGs, paper.pdf and paper.zip.
 
     python render.py sample/edition.json --out out
 """
@@ -16,7 +16,6 @@ HERE = Path(__file__).resolve().parent
 PAGES = ["front", "today", "world", "tech", "security", "markets", "back"]
 W, H = 1072, 1448
 MAX_WORDS = 1400
-MIN_TAP = 82
 
 
 def half_up(x):
@@ -45,8 +44,8 @@ def length(m):
 
 FRONT = dict(y0=659, height=484, title_off=-2.2, step=2, first_tick_off=-13.5, always_connect=True,
              pitch=78, before_free=73, after_free=8, free_sizes=[84], free_nudge=0, last=1087, bottom=1157)
-TODAY = dict(y0=226, height=814, title_off=-1.2, step=1, first_tick_off=-4.5, always_connect=False,
-             pitch=74, before_free=74, after_free=6, free_sizes=[158, 84], free_nudge=-8, last=982, bottom=1052)
+TODAY = dict(y0=226, height=898, title_off=-1.2, step=1, first_tick_off=-4.5, always_connect=False,
+             pitch=74, before_free=74, after_free=6, free_sizes=[158, 84], free_nudge=-8, last=1066, bottom=1136)
 
 
 def longest_free(events, lo, hi):
@@ -228,15 +227,17 @@ FIT_JS = r"""() => {
     while (bad() && size(q) > 40) q.style.fontSize = (size(q) - 2) + 'px';
     if (bad()) throw new Error('joke does not fit');
   }
+  for (const e of document.querySelectorAll('[data-panel]')) {
+    const bad = () => e.scrollHeight > e.clientHeight || e.scrollWidth > e.clientWidth;
+    const [setup, punchline] = e.children;
+    while (bad() && size(punchline) > 34) {
+      punchline.style.fontSize = (size(punchline) - 2) + 'px';
+      if (size(setup) > 28) setup.style.fontSize = (size(setup) - 1) + 'px';
+    }
+    if (bad()) notes.push('joke cut off: ' + setup.textContent);
+  }
   return notes;
 }"""
-
-TAPS_JS = r"""() => [...document.querySelectorAll('[data-action]')].map(e => {
-  const rect = n => { const r = n.getBoundingClientRect();
-    return {x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.right) - Math.round(r.x), h: Math.round(r.bottom) - Math.round(r.y)}; };
-  const box = e.querySelector('[data-box]');
-  return {action: e.dataset.action, ...rect(e), ...(box ? {box: rect(box)} : {})};
-})"""
 
 WORDS_JS = r"() => document.body.innerText.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length"
 
@@ -263,7 +264,7 @@ def render(edition, out, text_scale=1.0):
     context = dict(
         e=edition, day=day.day, weekday=day.strftime("%A"), month=day.strftime("%b"), year=day.year,
         short_date=f"{day:%A}, {day:%b} {day.day}",
-        front=schedule(edition["schedule"]["events"], FRONT, warn, "calendar" not in edition["missing"]),
+        front=schedule(edition["schedule"]["events"], FRONT if edition["focus"] else {**FRONT, "height": 574, "last": 1177, "bottom": 1247}, warn, "calendar" not in edition["missing"]),
         today=schedule(edition["schedule"]["events"], TODAY, warn, "calendar" not in edition["missing"]),
         holdings=holdings, base=base, tally=tally, bars=weather_bars(edition["weather"]),
         text_scale=text_scale, font_url=(HERE / "templates/fonts/Inter.woff2").as_uri())
@@ -272,7 +273,7 @@ def render(edition, out, text_scale=1.0):
 
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    images, page_taps, words = [], [], 0
+    images, files, words = [], [], 0
     html = out / ".page.html"
     with sync_playwright() as p:
         browser = p.chromium.launch(args=["--font-render-hinting=none", "--disable-lcd-text"])
@@ -284,30 +285,24 @@ def render(edition, out, text_scale=1.0):
                 raise RuntimeError("Inter did not load")
             for note in page.evaluate(FIT_JS):
                 warn(f"{name}: {note}")
-            taps = page.evaluate(TAPS_JS)
-            for tap in taps:
-                if tap["h"] < MIN_TAP or tap["x"] < 0 or tap["y"] < 0 or tap["x"] + tap["w"] > W or tap["y"] + tap["h"] > H:
-                    raise RuntimeError(f"bad tap area on {name}: {tap}")
             words += page.evaluate(WORDS_JS)
             image = Image.open(io.BytesIO(page.screenshot())).convert("L")
             assert image.size == (W, H)
             file = f"{i}-{name}.png"
             image.save(out / file, optimize=True)
             images.append(image)
-            page_taps.append({"id": name, "image": file, "taps": taps})
+            files.append(file)
         browser.close()
     html.unlink()
 
     if words > MAX_WORDS:
         warn(f"{words} words, over the {MAX_WORDS} limit")
-    (out / "taps.json").write_text(json.dumps(
-        {"date": edition["date"], "width": W, "height": H, "pages": page_taps}, indent=1) + "\n")
     unfinished = out / ".paper.pdf"
     images[0].save(unfinished, format="PDF", save_all=True, append_images=images[1:], resolution=300, quality=95,
                    title=f"The Brief {edition['date']}")
     unfinished.replace(out / "paper.pdf")
     with zipfile.ZipFile(out / "paper.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        for f in [t["image"] for t in page_taps] + ["taps.json"]:
+        for f in files:
             z.write(out / f, f)
     return words, warnings
 
@@ -319,6 +314,6 @@ if __name__ == "__main__":
     ap.add_argument("--text-scale", type=float, default=1.0)
     a = ap.parse_args()
     n, notes = render(json.loads(Path(a.edition).read_text(encoding="utf-8")), a.out, a.text_scale)
-    print(f"Wrote seven pages, taps.json, paper.pdf and paper.zip to {a.out} ({n} words)")
+    print(f"Wrote seven pages, paper.pdf and paper.zip to {a.out} ({n} words)")
     for note in notes:
         print("note:", note, file=sys.stderr)

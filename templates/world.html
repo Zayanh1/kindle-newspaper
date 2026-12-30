@@ -7,17 +7,16 @@
 {% for name, text in [('WHAT HAPPENED', e.lead.what_happened), ('WHY IT MATTERS', e.lead.why_it_matters), ('WHAT’S NEXT', e.lead.whats_next)] %}{% set x = 30 + 348 * loop.index0 %}
 {{ m.box(x, 318, 316, 4) }}
 {{ m.t(335.8, 28, name, left=x, b=true) }}
-{{ m.p(x, 374, 316, 29, 35, text, 230) }}
+{{ m.p(x, 374, 316, 32, 38, text, 266) }}
 {% endfor %}
 {% else %}{{ m.t(215.4, 52, 'No lead story today.', left=30, b=true) }}{% endif %}
-{{ m.box(30, 610, 1012, 4) }}
-{% for x in e.world %}{% set y = [626, 866, 1108][loop.index0] %}{% set c = '#fff' if loop.first else '#000' %}
-{% if loop.first %}{{ m.box(30, 626, 1012, 232) }}{% endif %}
-{% if loop.index == 3 %}{{ m.box(30, 1100, 1012, 4) }}{% endif %}
+{{ m.box(30, 652, 1012, 4) }}
+{% for x in e.world %}{% set y = [668, 922, 1178][loop.index0] %}{% set c = '#fff' if loop.first else '#000' %}
+{% if loop.first %}{{ m.box(30, 668, 1012, 242) }}{% endif %}
+{% if loop.index == 3 %}{{ m.box(30, 1166, 1012, 4) }}{% endif %}
 {{ m.t(y + 5.6, 100, loop.index + 1, left=48 if loop.first else 30, b=true, c=c) }}
 {{ m.h2(136, y + 18.3, 46, x.title, 886, ls=-0.5, c=c) }}
-{{ m.p(136, y + 76, 886, 30, 36, x.text, 110, c=c) }}
-{{ m.t(y + 187.5, 26, x.source.name ~ (', ' ~ x.also.name if x.also is defined and x.also.name != x.source.name else ''), left=136, c=c, w=886) }}
+{{ m.p(136, y + 76, 886, 33, 39, x.text, 117, c=c) }}
+{{ m.t(y + 202, 26, x.source.name ~ (', ' ~ x.also.name if x.also is defined and x.also.name != x.source.name else ''), left=136, c=c, w=886) }}
 {% endfor %}
-{{ m.nav('world') }}
 {% endblock %}

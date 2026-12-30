@@ -11,6 +11,7 @@
     "notices",
     "missing",
     "joke",
+    "more_jokes",
     "weather",
     "schedule",
     "focus",
@@ -98,6 +99,32 @@
         }
       },
       "description": "From jokes.json, never from the AI."
+    },
+    "more_jokes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "setup",
+          "punchline"
+        ],
+        "properties": {
+          "setup": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 62
+          },
+          "punchline": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 3,
+      "description": "One for Today when it has room, two for the back page."
     },
     "weather": {
       "anyOf": [
@@ -835,8 +862,7 @@
       "additionalProperties": false,
       "required": [
         "goal",
-        "curious",
-        "book"
+        "curious"
       ],
       "properties": {
         "goal": {
@@ -848,39 +874,6 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 300
-        },
-        "book": {
-          "anyOf": [
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "title",
-                "detail",
-                "percent"
-              ],
-              "properties": {
-                "title": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 60
-                },
-                "detail": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 50
-                },
-                "percent": {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 100
-                }
-              }
-            },
-            {
-              "type": "null"
-            }
-          ]
         }
       }
     }

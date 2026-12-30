@@ -93,17 +93,19 @@ def make(cfg, tz, state, papers, start):
     folder.mkdir(exist_ok=True)
     save(folder / "raw.json", {**raw, "market": market})        # news and prices only, never mail or events
     jokes = json.loads((HERE / "jokes.json").read_text(encoding="utf-8"))
+    first = datetime.fromisoformat(raw["date"]).toordinal() * 4       # four a day, in order
+    joke, *more_jokes = [jokes[(first + i) % len(jokes)] for i in range(4)]
     issue = state["issues"].get(raw["date"]) or max(state["issues"].values(), default=0) + 1
     edition = {
         "date": raw["date"], "issue": issue, "minutes": 1, "label": "Morning edition",
         "notices": (raw["notices"] + stock_notes + notices + ([note] if note else []))[:8], "missing": off,
-        "joke": jokes[datetime.fromisoformat(raw["date"]).toordinal() % len(jokes)],
+        "joke": joke, "more_jokes": more_jokes,
         "weather": raw["weather"],
         "schedule": {"events": events, "free_block_use": None, "tomorrow": tomorrow, "due_soon": None},
         "focus": None, "projects": [{"id": f"project-{i}", "title": x} for i, x in enumerate(cfg.get("projects", [])[:20], 1)], "replies": replies,
         "lead": stories["lead"], "world": stories["world"], "tech": stories["tech"], "security": stories["security"],
         "markets": markets(market, stories["stocks"]) if market else None,
-        "back": {"goal": stories["goal"], "curious": stories["curious"], "book": None}}
+        "back": {"goal": stories["goal"], "curious": stories["curious"]}}
     parts = [edition[k] for k in ("lead", "world", "tech", "security", "markets", "replies", "back")]
     edition["minutes"] = max(1, round(len(json.dumps(parts, ensure_ascii=False).split()) / 200))
     save(folder / "edition.json", edition)

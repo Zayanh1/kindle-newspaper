@@ -24,6 +24,7 @@ schema = obj(
                    **{k: s(24) for k in ("calendar", "gmail", "markets")}),
              "description": "Sections with no data today, and the words to print in them."},
     joke={**obj(setup=s(62), punchline=s(48)), "description": "From jokes.json, never from the AI."},
+    more_jokes={**arr(obj(setup=s(62), punchline=s(48)), 0, 3), "description": "One for Today when it has room, two for the back page."},
     weather=orNull(obj(
         now_f=num, high_f=num, low_f=num,
         rain_pct={"type": "integer", "minimum": 0, "maximum": 100},
@@ -51,8 +52,7 @@ schema = obj(
         list_title=s(20),
         coming_up=arr(obj(when=s(6), what=s(50)), 0, 3),
         worth_knowing=s(200))),
-    back=obj(goal=s(90), curious=s(300),
-             book=orNull(obj(title=s(60), detail=s(50), percent={"type": "number", "minimum": 0, "maximum": 100}))),
+    back=obj(goal=s(90), curious=s(300)),
 )
 schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", "title": "The Brief edition", **schema}
 Path(__file__).with_name("edition.schema.json").write_text(json.dumps(schema, indent=2) + "\n")

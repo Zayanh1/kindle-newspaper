@@ -1,15 +1,14 @@
 {% extends 'base.html' %}{% block page %}
 {{ m.header('Tech & AI', short_date, '%d stor%s'|format(e.tech|length, 'y' if e.tech|length == 1 else 'ies')) }}
-{% for x in e.tech %}{% set y = [178, 564, 960][loop.index0] %}{% set c = '#fff' if loop.first else '#000' %}
-{% if loop.first %}{{ m.box(30, 178, 1012, 376) }}{% endif %}
-{% if loop.index == 3 %}{{ m.box(30, 948, 1012, 4) }}{% endif %}
+{% for x in e.tech %}{% set y = [178, 594, 1012][loop.index0] %}{% set c = '#fff' if loop.first else '#000' %}
+{% if loop.first %}{{ m.box(30, 178, 1012, 406) }}{% endif %}
+{% if loop.index == 3 %}{{ m.box(30, 1000, 1012, 4) }}{% endif %}
 {{ m.t(y + 3.8, 116, loop.index, left=48 if loop.first else 30, b=true, c=c) }}
 {{ m.h2(148, y + 21.1, 52, x.title, 876, ls=-1, c=c) }}
-{{ m.p(148, y + 84, 876, 30, 36, x.text, 112, c=c) }}
-{{ m.t(y + 200, 26, x.source.name ~ (', ' ~ x.also.name if x.also is defined and x.also.name != x.source.name else ''), left=148, c=c, w=876) }}
-{{ m.box(148, y + 238, 876, 2, c) }}
-{{ m.t(y + 252.8, 28, 'WHY IT MATTERS', left=148, b=true, c=c) }}
-{{ m.p(148, y + 288, 876, 30, 36, x.why_it_matters, 72, c=c) }}
+{{ m.p(148, y + 84, 876, 33, 37, x.text, 148, c=c) }}
+{{ m.t(y + 238, 26, x.source.name ~ (', ' ~ x.also.name if x.also is defined and x.also.name != x.source.name else ''), left=148, c=c, w=876) }}
+{{ m.box(148, y + 274, 876, 2, c) }}
+{{ m.t(y + 286, 28, 'WHY IT MATTERS', left=148, b=true, c=c) }}
+{{ m.p(148, y + 319, 876, 33, 37, x.why_it_matters, 74, c=c) }}
 {% else %}{{ m.t(199.1, 52, 'No tech news today.', left=30, b=true) }}{% endfor %}
-{{ m.nav('tech') }}
 {% endblock %}

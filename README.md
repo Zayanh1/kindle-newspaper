@@ -12,12 +12,12 @@ email and stocks, Claude edits them into seven short pages, and the result is em
 | Page | Contents |
 |---|---|
 | Front | Lead story, headlines, your day to scale, stocks, projects, emails that need a reply, the start of a joke |
-| Today | Full schedule, projects, replies, hourly weather, tomorrow |
+| Today | Full schedule, projects, replies, hourly weather, tomorrow, a small goal, and a joke when there's room |
 | World | The lead as what happened, why it matters and what's next, plus three short stories |
 | Tech & AI | Three stories and why each one matters |
-| Security | Three stories, each with who is affected and what to do |
+| Security | Three stories, each with who is affected, what to do and where it was reported |
 | Markets | The four holdings with the biggest news. Facts only, never advice |
-| Back | The punchline, a goal and a curious fact |
+| Back | The punchline, a curious fact and two more jokes |
 
 ## How it works
 
@@ -111,9 +111,9 @@ with `.venv\Scripts\python`.
   even when the computer is off. After several days off you get one alarm, not one a day. A good run means the email was
   accepted for sending. It can't confirm that Amazon delivered it.
 - Projects are a fixed list in `config.toml`.
-- In the PDF, the tick boxes, page buttons and Resume button don't do anything. `render.py` also writes `taps.json`, which
-  maps every button, for a future KOReader plugin on a jailbroken Kindle.
-- Jokes come from `jokes.json`, one a day in order. Add your own: setup up to 62 characters, punchline up to 48.
+- The original design had tick boxes and page buttons for a jailbroken Kindle. They can't work in a PDF, so they were
+  removed. The last version with them is tagged `with-buttons`.
+- Jokes come from `jokes.json`, four a day in order. Add your own: setup up to 62 characters, punchline up to 48.
 
 ## Files
 

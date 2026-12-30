@@ -1,18 +1,18 @@
 {% extends 'base.html' %}{% block page %}
 {% set patch = e.security|selectattr('kind', 'equalto', 'patch')|list|length %}
 {{ m.header('Security', short_date, '%d to patch, %d to know'|format(patch, e.security|length - patch)) }}
-{% for x in e.security %}{% set y = [178, 564, 960][loop.index0] %}{% set c = '#fff' if loop.first else '#000' %}
-{% if loop.first %}{{ m.box(30, 178, 1012, 376) }}{% endif %}
-{% if loop.index == 3 %}{{ m.box(30, 948, 1012, 4) }}{% endif %}
+{% for x in e.security %}{% set y = [178, 594, 1012][loop.index0] %}{% set c = '#fff' if loop.first else '#000' %}
+{% if loop.first %}{{ m.box(30, 178, 1012, 406) }}{% endif %}
+{% if loop.index == 3 %}{{ m.box(30, 1000, 1012, 4) }}{% endif %}
 {{ m.t(y + 3.8, 116, loop.index, left=48 if loop.first else 30, b=true, c=c) }}
 {{ m.h2(148, y + 21.1, 52, x.title, 876, ls=-1, c=c) }}
-{{ m.t(y + 91.8, 28, 'WHO', left=148, b=true, c=c) }}
-{{ m.p(148, y + 128, 410, 30, 36, x.who, 120, c=c) }}
-{{ m.t(y + 91.8, 28, 'DO THIS', left=596, b=true, c=c) }}
-{{ m.p(596, y + 128, 430, 30, 36, x.do_this, 120, c=c) }}
-{{ m.box(148, y + 252, 876, 2, c) }}
-{{ m.t(y + 267.8, 28, 'WHY IT MATTERS', left=148, b=true, c=c) }}
-{{ m.p(148, y + 304, 876, 30, 36, x.why_it_matters, 72, c=c) }}
+{{ m.t(y + 89, 28, 'WHO', left=148, b=true, c=c) }}
+{{ m.p(148, y + 121, 410, 32, 37, x.who, 111, c=c) }}
+{{ m.t(y + 89, 28, 'DO THIS', left=596, b=true, c=c) }}
+{{ m.p(596, y + 121, 430, 32, 37, x.do_this, 111, c=c) }}
+{{ m.t(y + 238, 26, x.source.name ~ (', ' ~ x.also.name if x.also is defined and x.also.name != x.source.name else ''), left=148, c=c, w=876) }}
+{{ m.box(148, y + 274, 876, 2, c) }}
+{{ m.t(y + 286, 28, 'WHY IT MATTERS', left=148, b=true, c=c) }}
+{{ m.p(148, y + 319, 876, 33, 37, x.why_it_matters, 74, c=c) }}
 {% else %}{{ m.t(199.1, 52, 'No security news today.', left=30, b=true) }}{% endfor %}
-{{ m.nav('security') }}
 {% endblock %}

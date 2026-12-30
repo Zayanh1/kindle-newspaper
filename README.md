@@ -98,4 +98,6 @@ Playwright line.
 | `make_schema.py`, `edition.schema.json` | The shape of an edition |
 | `tests/` | `python -m unittest discover tests` |
 
-The font is [Inter](https://rsms.me/inter/), under the SIL Open Font License in `templates/fonts/LICENSE`.
+## License
+
+The code and page designs are under the [MIT License](LICENSE). The font is [Inter](https://rsms.me/inter/), under the SIL Open Font License in `templates/fonts/LICENSE`.

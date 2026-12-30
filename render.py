@@ -228,8 +228,8 @@ FIT_JS = r"""() => {
     if (bad()) throw new Error('joke does not fit');
   }
   for (const e of document.querySelectorAll('[data-panel]')) {
-    const bad = () => e.scrollHeight > e.clientHeight || e.scrollWidth > e.clientWidth;
     const [setup, punchline] = e.children;
+    const bad = () => e.scrollHeight > e.clientHeight || [setup, punchline].some(x => x.scrollWidth > x.clientWidth);
     while (bad() && size(punchline) > 34) {
       punchline.style.fontSize = (size(punchline) - 2) + 'px';
       if (size(setup) > 28) setup.style.fontSize = (size(setup) - 1) + 'px';

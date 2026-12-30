@@ -174,7 +174,7 @@ def tidy(x):
         return {k: tidy(v) for k, v in x.items()}
     if isinstance(x, list):
         return [tidy(v) for v in x]
-    return re.sub(r"(?<=\w)'", "’", x) if isinstance(x, str) else x
+    return re.sub(r'"([^"]*)"', r"“\1”", re.sub(r"(?<=\w)'", "’", x)) if isinstance(x, str) else x
 
 
 def source(x):

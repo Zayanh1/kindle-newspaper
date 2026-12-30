@@ -88,18 +88,19 @@ def make(cfg, tz, state, papers, start):
     folder = papers / raw["date"]
     folder.mkdir(exist_ok=True)
     save(folder / "raw.json", {**raw, "market": market})        # news and prices only, never mail or events
+    jokes = json.loads((HERE / "jokes.json").read_text(encoding="utf-8"))
     issue = state["issues"].get(raw["date"]) or max(state["issues"].values(), default=0) + 1
     edition = {
         "date": raw["date"], "issue": issue, "minutes": 1, "label": "Morning edition",
         "notices": (raw["notices"] + stock_notes + notices + ([note] if note else []))[:8], "missing": off,
-        "quote_id": next(iter(json.loads((HERE / "quotes.json").read_text(encoding="utf-8")))),
+        "joke": jokes[datetime.fromisoformat(raw["date"]).toordinal() % len(jokes)],
         "weather": raw["weather"],
         "schedule": {"events": events, "free_block_use": None, "tomorrow": tomorrow, "due_soon": None},
-        "focus": None, "todos": [], "replies": replies,
-        "lead": stories["lead"], "world": stories["world"], "security": stories["security"],
+        "focus": None, "projects": [{"id": f"project-{i}", "title": x} for i, x in enumerate(cfg.get("projects", [])[:20], 1)], "replies": replies,
+        "lead": stories["lead"], "world": stories["world"], "tech": stories["tech"], "security": stories["security"],
         "markets": markets(market, stories["stocks"]) if market else None,
         "back": {"goal": stories["goal"], "curious": stories["curious"], "book": None}}
-    parts = [edition[k] for k in ("lead", "world", "security", "markets", "replies", "back")]
+    parts = [edition[k] for k in ("lead", "world", "tech", "security", "markets", "replies", "back")]
     edition["minutes"] = max(1, round(len(json.dumps(parts, ensure_ascii=False).split()) / 200))
     save(folder / "edition.json", edition)
     print(f"Edited at {time.monotonic() - start:.0f}s")
@@ -125,7 +126,7 @@ def main():
     count, notes = render(edition, folder)
 
     used = [x["url"] for x in (edition["lead"] or {"sources": []})["sources"]]
-    used += [x[k]["url"] for x in edition["world"] + edition["security"] for k in ("source", "also") if k in x]
+    used += [x[k]["url"] for x in edition["world"] + edition["tech"] + edition["security"] for k in ("source", "also") if k in x]
     state["issues"][edition["date"]] = edition["issue"]
     state["printed"][edition["date"]] = used
     for k in state:

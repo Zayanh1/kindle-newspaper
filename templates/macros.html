@@ -40,8 +40,8 @@
 {{ box(30, 160, 1012, 4) }}
 {%- endmacro %}
 {% macro nav(current) -%}
-<div style="position: absolute; left: 30px; top: 1356px; width: 1012px; height: 88px; background: #000; border: 2px solid #000; box-sizing: border-box; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); font-size: 29px; font-weight: 700">
-{%- for id, name in [('front','Front'),('today','Today'),('world','World'),('security','Security'),('markets','Markets'),('back','Back')] -%}
+<div style="position: absolute; left: 30px; top: 1356px; width: 1012px; height: 88px; background: #000; border: 2px solid #000; box-sizing: border-box; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); font-size: 26px; font-weight: 700">
+{%- for id, name in [('front','Front'),('today','Today'),('world','World'),('tech','Tech'),('security','Security'),('markets','Markets'),('back','Back')] -%}
 <div data-action="page:{{ id }}" style="{{ 'background: #fff; color: #000' if id == current else 'color: #fff' }}; display: flex; align-items: center; justify-content: center{% if not loop.first %}; border-left: 2px solid #fff{% endif %}">{{ name }}</div>
 {%- endfor %}</div>
 {%- endmacro %}

@@ -67,7 +67,7 @@ def main():
         return print("Not sent: today's paper was already sent.")
     login = json.loads(SECRETS.read_text(encoding="utf-8")) if SECRETS.exists() else None
     if not login and not a.dry_run:
-        return print("Not sent: email is not set up yet (send.py --setup).")
+        sys.exit("Not sent: email is not set up yet (send.py --setup).")
 
     msg = EmailMessage()
     msg["From"] = login["from"] if login else "not-set-up@example.com"

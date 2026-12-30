@@ -1,7 +1,7 @@
 {% extends 'base.html' %}{% block page %}
 {{ m.header('Back page', short_date, 'You’re done') }}
-<div data-quote style="position: absolute; left: 25px; top: 184px; {% if not quote.display %}width: 1012px; {% endif %}font-size: 158px; line-height: 0.94; font-weight: 700; letter-spacing: {{ -6 / 158 }}em; {% if quote.display %}white-space: nowrap{% endif %}">{% if quote.display %}{% for l in quote.display %}{{ l }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% else %}{{ quote.text }}{% endif %}</div>
-{{ m.t(644.4, 32, quote.source, left=30, w=1012) }}
+{{ m.t(184, 38, e.joke.setup, left=30, w=1012) }}
+<div data-joke style="position: absolute; left: 25px; top: 246px; width: 1017px; font-size: 158px; line-height: 0.98; font-weight: 700; letter-spacing: {{ -6 / 158 }}em">{{ e.joke.punchline }}</div>
 {{ m.box(30, 700, 1012, 4) }}
 {{ m.t(716.6, 34, 'GOAL', left=30, b=true) }}
 {{ m.p(30, 762, 480, 46, 54, e.back.goal, 246, b=true) }}

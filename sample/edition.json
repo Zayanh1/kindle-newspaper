@@ -5,7 +5,7 @@
   "label": "Sample edition",
   "notices": [],
   "missing": {},
-  "quote_id": "hamlet-2-2",
+  "joke": {"setup": "Why don’t scientists trust atoms?", "punchline": "Because they make up everything."},
   "weather": {
     "now_f": 44, "high_f": 58, "low_f": 39, "rain_pct": 10, "sky": "Clear",
     "sunrise": "7:37 am", "sunset": "5:34 pm",
@@ -31,10 +31,10 @@
     "due_soon": {"title": "project draft", "when": "Friday"}
   },
   "focus": {"id": "sample-focus", "front": "Finish a deep-work block.", "today": "one deep-work block"},
-  "todos": [
-    {"id": "sample-todo-1", "title": "Send project draft"},
-    {"id": "sample-todo-2", "title": "Review budget notes"},
-    {"id": "sample-todo-3", "title": "Plan spring trip"}
+  "projects": [
+    {"id": "sample-project-1", "title": "Weather station"},
+    {"id": "sample-project-2", "title": "Recipe website"},
+    {"id": "sample-project-3", "title": "Photo archive"}
   ],
   "replies": [
     {"id": "sample-mail-1", "from": "Dr. Example", "topic": "Proposal notes", "due": "noon",
@@ -59,18 +59,29 @@
     {"title": "Storm satellite launches", "text": "It will spot hurricanes sooner. The first pictures are due within a month.",
      "source": {"name": "Sample source", "url": "https://example.com/world-3"}}
   ],
+  "tech": [
+    {"title": "Small AI model runs offline", "front": "Offline AI model", "text": "A research group released a language model that runs on an ordinary laptop without a connection. Anyone can download it for free.",
+     "why_it_matters": "Private notes and code could stay on your own computer.",
+     "source": {"name": "Sample source", "url": "https://example.com/tech-1"}},
+    {"title": "Phone makers share a charger", "front": "One charger deal", "text": "Five companies agreed on one fast-charging standard. The first phones that use it are planned for summer.",
+     "why_it_matters": "One cable could charge most new phones at full speed.",
+     "source": {"name": "Sample source", "url": "https://example.com/tech-2"}},
+    {"title": "City tests AI bus schedules", "front": "AI bus schedules", "text": "Software will adjust ten bus routes each hour using passenger counts. Drivers can overrule it at any time.",
+     "why_it_matters": "Shorter waits are likely if the counts are right.",
+     "source": {"name": "Sample source", "url": "https://example.com/tech-3"}}
+  ],
   "security": [
-    {"title": "Chrome flaw", "kind": "patch", "front": "Users: update.",
+    {"title": "Chrome flaw", "kind": "patch",
      "who": "Anyone using Chrome on a computer. A bad page is enough.",
      "do_this": "Update Chrome, then restart it. It takes two minutes.",
      "why_it_matters": "Attackers are already using it to steal saved logins.",
      "source": {"name": "Sample source", "url": "https://example.com/security-1"}},
-    {"title": "GitHub token leak", "kind": "know", "front": "Teams: rotate keys.",
+    {"title": "GitHub token leak", "kind": "know",
      "who": "Teams that stored access tokens in shared build logs.",
      "do_this": "Rotate your keys, then clear the old logs.",
      "why_it_matters": "A leaked token can let someone change your code.",
      "source": {"name": "Sample source", "url": "https://example.com/security-2"}},
-    {"title": "Fake bank login texts", "kind": "know", "front": "Everyone: ignore it.",
+    {"title": "Fake bank login texts", "kind": "know",
      "who": "Phone users. The texts say your account closes tonight.",
      "do_this": "Don’t tap the link. Call your bank instead.",
      "why_it_matters": "The page copies your password and two-step code.",

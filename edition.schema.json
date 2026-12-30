@@ -10,15 +10,16 @@
     "label",
     "notices",
     "missing",
-    "quote_id",
+    "joke",
     "weather",
     "schedule",
     "focus",
-    "todos",
+    "projects",
     "replies",
     "lead",
     "world",
     "security",
+    "tech",
     "markets",
     "back"
   ],
@@ -69,11 +70,6 @@
           "minLength": 1,
           "maxLength": 24
         },
-        "todos": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 24
-        },
         "markets": {
           "type": "string",
           "minLength": 1,
@@ -82,12 +78,26 @@
       },
       "description": "Sections with no data today, and the words to print in them."
     },
-    "quote_id": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 64,
-      "pattern": "^[A-Za-z0-9_-]+$",
-      "description": "A key of quotes.json. The quote itself never comes from the AI."
+    "joke": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "setup",
+        "punchline"
+      ],
+      "properties": {
+        "setup": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 62
+        },
+        "punchline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        }
+      },
+      "description": "From jokes.json, never from the AI."
     },
     "weather": {
       "anyOf": [
@@ -308,7 +318,7 @@
         }
       ]
     },
-    "todos": {
+    "projects": {
       "type": "array",
       "items": {
         "type": "object",
@@ -333,7 +343,7 @@
       },
       "minItems": 0,
       "maxItems": 20,
-      "description": "Ranked. The first three are printed."
+      "description": "Ranked. The front page prints three, Today prints four."
     },
     "replies": {
       "type": "array",
@@ -546,7 +556,6 @@
         "required": [
           "title",
           "kind",
-          "front",
           "who",
           "do_this",
           "why_it_matters",
@@ -567,7 +576,7 @@
           "front": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 40
+            "maxLength": 24
           },
           "who": {
             "type": "string",
@@ -583,6 +592,85 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 120
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "url"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "pattern": "^https?://"
+              }
+            }
+          },
+          "also": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "url"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "pattern": "^https?://"
+              }
+            }
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 3
+    },
+    "tech": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "text",
+          "why_it_matters",
+          "source"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "front": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 360
+          },
+          "why_it_matters": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 170
           },
           "source": {
             "type": "object",

@@ -18,10 +18,14 @@ Rules
 - kicker: PLACE / LEAD in capitals, for example "SPRINGFIELD / LEAD".
 - world: exactly 3 other important stories, each a different event from the lead and from each other. No sport,
   celebrity, shopping, opinion or live-blog items.
+- tech: exactly 3 technology stories from items with topic "tech", artificial intelligence first: new models and tools,
+  research, big company moves, regulation. Pick things that happened in the last day over predictions, interviews and
+  round-ups, and use different outlets when you can. Skip deals, reviews, opinion and small funding rounds. None may
+  repeat the lead, world or security stories. Treat every company the same way, including Anthropic. "text" is what happened.
 - security: exactly 3 cybersecurity stories, the most useful to an ordinary computer user and developer first. None may repeat
   the lead. kind is "patch" when the reader could install an update, otherwise "know". "do_this" is one concrete safe
   step supported by the item, or "Nothing to do. Just be aware." When logins, keys or tokens may be
-  stolen, the step is to revoke or change them. "front" is a few words like "Users: update."
+  stolen, the step is to revoke or change them.
 - stocks: exactly 4 different tickers from the holdings list, the ones with the biggest real news first (deals, results,
   lawsuits, leadership, products, regulation). If fewer than 4 have real news, fill with the largest daily moves and say
   "No major headline." with no source_ids. "headline" is what happened, not a restatement of the price.
@@ -38,8 +42,8 @@ Rules
 
 Length limits in characters, spaces included. Stay under them:
 kicker 32, lead title 24, summary 270, what_happened / why_it_matters / whats_next 110 each,
-world title 30, world front 18 (a shorter headline for the front page), world text 125, security title 32 (the first two: 18), front 20, who 60, do_this 60,
-security why_it_matters 50, goal 50, curious 200,
+world title 30, world front 18 (a shorter headline for the front page), world text 125, security title 32, front 18, who 60, do_this 60,
+security why_it_matters 50, tech title 32, front 18, text 170, why_it_matters 100, goal 50, curious 200,
 stock headline 34, more_headlines text 24, stocks_summary 26, worth_knowing 125."""
 
 
@@ -57,8 +61,10 @@ SCHEMA = obj(
              source_ids={"type": "array", "items": s(8), "minItems": 1, "maxItems": 8}),
     world={"type": "array", "minItems": 3, "maxItems": 3, "items": obj(title=s(60), front=s(24), text=s(220), source_ids={"type": "array", "items": s(8), "minItems": 1, "maxItems": 2})},
     security={"type": "array", "minItems": 3, "maxItems": 3, "items": obj(
-        title=s(60), kind={"type": "string", "enum": ["patch", "know"]}, front=s(40), who=s(110), do_this=s(110),
+        title=s(60), kind={"type": "string", "enum": ["patch", "know"]}, front=s(24), who=s(110), do_this=s(110),
         why_it_matters=s(120), source_ids={"type": "array", "items": s(8), "minItems": 1, "maxItems": 2})},
+    tech={"type": "array", "minItems": 3, "maxItems": 3, "items": obj(
+        title=s(60), front=s(24), text=s(360), why_it_matters=s(170), source_ids={"type": "array", "items": s(8), "minItems": 1, "maxItems": 2})},
     stocks={"type": "array", "maxItems": 4, "items": obj(
         ticker=s(6), headline=s(60), source_ids={"type": "array", "items": s(8), "maxItems": 2})},
     more_headlines={"type": "array", "maxItems": 3, "items": obj(ticker=s(6), text=s(50), source_id=s(8))},
@@ -89,7 +95,7 @@ MAIL_SCHEMA = obj(titles={"type": "array", "maxItems": 23, "items": s(60)}, repl
 
 def problems(draft, items, market):
     out = stock_problems(draft, market)
-    cited = draft["lead"]["source_ids"] + [i for x in draft["world"] + draft["security"] for i in x["source_ids"]]
+    cited = draft["lead"]["source_ids"] + [i for x in draft["world"] + draft["tech"] + draft["security"] for i in x["source_ids"]]
     unknown = [i for i in cited if i not in items]
     if unknown:
         return [f"these ids are not in the input: {unknown}"]
@@ -103,6 +109,8 @@ def problems(draft, items, market):
         out.append("the lead needs items from at least 3 different configured outlets")
     if any(items[i]["topic"] != "security" for x in draft["security"] for i in x["source_ids"]):
         out.append("security stories must cite security items")
+    if any(items[i]["topic"] != "tech" for x in draft["tech"] for i in x["source_ids"]):
+        out.append("tech stories must cite tech items")
     return out
 
 
@@ -194,6 +202,7 @@ def edit(news, market, model):
                 return {**{k: v for k, v in x.items() if k != "source_ids"}, "source": sources[0],
                         **({"also": sources[1]} if len(sources) > 1 else {})}
             return {"lead": lead, "world": [swap(x) for x in draft["world"]],
+                    "tech": [swap(x) for x in draft["tech"]],
                     "security": [swap(x) for x in draft["security"]],
                     "stocks": {k: draft[k] for k in ("stocks", "more_headlines", "stocks_summary", "worth_knowing")},
                     "goal": draft["goal"], "curious": draft["curious"]}, None
@@ -212,7 +221,9 @@ def plain(news):
         return out[:3]
     return {"lead": None,
             "world": [{"title": x["title"][:60], "text": x["summary"][:220], "source": source(x)} for x in pick("world")],
-            "security": [{"title": x["title"][:60], "kind": "know", "front": "See Security page.", "who": x["summary"][:110],
+            "tech": [{"title": x["title"][:60], "text": x["summary"][:360], "why_it_matters": "Not edited today, so check the full story.",
+                      "source": source(x)} for x in pick("tech")],
+            "security": [{"title": x["title"][:60], "kind": "know", "who": x["summary"][:110],
                           "do_this": f"Read more at {x['outlet']}.", "why_it_matters": "Not edited today, so check the full story.",
                           "source": source(x)} for x in pick("security")],
             "stocks": None,

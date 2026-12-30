@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn edition.json into the paper: six grayscale PNGs, taps.json, paper.pdf and paper.zip.
+"""Turn edition.json into the paper: seven grayscale PNGs, taps.json, paper.pdf and paper.zip.
 
     python render.py sample/edition.json --out out
 """
@@ -13,7 +13,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
-PAGES = ["front", "today", "world", "security", "markets", "back"]
+PAGES = ["front", "today", "world", "tech", "security", "markets", "back"]
 W, H = 1072, 1448
 MAX_WORDS = 1400
 MIN_TAP = 82
@@ -224,11 +224,11 @@ FIT_JS = r"""() => {
     if (bad()) cutWords(e, bad);
     notes.push('shortened: ' + full);
   }
-  const q = document.querySelector('[data-quote]');
+  const q = document.querySelector('[data-joke]');
   if (q) {
-    const bad = () => q.scrollWidth > 1017 || q.getBoundingClientRect().height > 450;
+    const bad = () => q.scrollWidth > 1017 || q.getBoundingClientRect().height > 430;
     while (bad() && size(q) > 40) q.style.fontSize = (size(q) - 2) + 'px';
-    if (bad()) throw new Error('quote does not fit');
+    if (bad()) throw new Error('joke does not fit');
   }
   return notes;
 }"""
@@ -246,9 +246,9 @@ WORDS_JS = r"() => document.body.innerText.split(/\s+/).filter(w => /[\p{L}\p{N}
 def check(edition):
     schema = json.loads((HERE / "edition.schema.json").read_text(encoding="utf-8"))
     jsonschema.Draft202012Validator(schema).validate(edition)
-    ids = [x["id"] for x in edition["todos"] + ([edition["focus"]] if edition["focus"] else [])]
+    ids = [x["id"] for x in edition["projects"] + ([edition["focus"]] if edition["focus"] else [])]
     if len(ids) != len(set(ids)):
-        raise ValueError("two to-dos share an id")
+        raise ValueError("two projects share an id")
 
 
 def render(edition, out, text_scale=1.0):
@@ -262,10 +262,9 @@ def render(edition, out, text_scale=1.0):
 
     day = date.fromisoformat(edition["date"])
     holdings, base, tally = market_view(edition["markets"])
-    quote = json.loads((HERE / "quotes.json").read_text(encoding="utf-8"))[edition["quote_id"]]
     context = dict(
         e=edition, day=day.day, weekday=day.strftime("%A"), month=day.strftime("%b"), year=day.year,
-        short_date=f"{day:%A}, {day:%b} {day.day}", quote={"display": None, **quote},
+        short_date=f"{day:%A}, {day:%b} {day.day}",
         front=schedule(edition["schedule"]["events"], FRONT, warn, "calendar" not in edition["missing"]),
         today=schedule(edition["schedule"]["events"], TODAY, warn, "calendar" not in edition["missing"]),
         holdings=holdings, base=base, tally=tally, bars=weather_bars(edition["weather"]),
@@ -320,6 +319,6 @@ if __name__ == "__main__":
     ap.add_argument("--text-scale", type=float, default=1.0)
     a = ap.parse_args()
     n, notes = render(json.loads(Path(a.edition).read_text(encoding="utf-8")), a.out, a.text_scale)
-    print(f"Wrote six pages, taps.json, paper.pdf and paper.zip to {a.out} ({n} words)")
+    print(f"Wrote seven pages, taps.json, paper.pdf and paper.zip to {a.out} ({n} words)")
     for note in notes:
         print("note:", note, file=sys.stderr)

@@ -8,7 +8,7 @@ $action = New-ScheduledTaskAction -Execute 'powershell.exe' -WorkingDirectory $P
     -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\run_daily.ps1`""
 $trigger = New-ScheduledTaskTrigger -Daily -At $At
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -WakeToRun -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
-    -ExecutionTimeLimit (New-TimeSpan -Minutes 20)
+    -ExecutionTimeLimit (New-TimeSpan -Hours 4)
 $principal = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType S4U -RunLevel Limited
 Register-ScheduledTask -TaskName 'The Brief' -Action $action -Trigger $trigger -Settings $settings -Principal $principal | Out-Null
 Get-ScheduledTaskInfo -TaskName 'The Brief' | Format-List TaskName, NextRunTime

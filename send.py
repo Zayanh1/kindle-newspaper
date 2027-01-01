@@ -84,7 +84,7 @@ def send(a):
     msg["To"] = cfg["kindle_email"]
     msg["Subject"] = f"The Brief {today}"
     msg.set_content("Today's paper is attached.")
-    msg.add_attachment(pdf.read_bytes(), maintype="application", subtype="pdf", filename=f"The Brief - {today}.pdf")
+    msg.add_attachment(pdf.read_bytes(), maintype="application", subtype="pdf", filename=f"The Brief - {today}{' (updated)' if a.again else ''}.pdf")
     if a.dry_run:
         part = next(msg.iter_attachments())
         return print(f"Would send {part.get_filename()} ({pdf.stat().st_size // 1024} KB) to {msg['To']}")

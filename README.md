@@ -36,6 +36,9 @@ email and stocks, Claude edits them into seven short pages, and the result is em
 A run takes about a minute. If a source fails, it is tried again for about four minutes. If it still fails, the paper is printed without it and says so. If the AI fails twice, you
 get plain headlines.
 
+If the paper went out with big gaps, or not at all, `daily.py` tries again after 10, 20, 30 and 60 minutes, and emails a second
+copy marked "(updated)" once everything loads. On the last try it also sends one that is merely better.
+
 ## What you need
 
 - Python 3.11 or newer, on a computer that is on every morning
@@ -119,7 +122,7 @@ with `.venv\Scripts\python`.
 
 | File | Purpose |
 |---|---|
-| `daily.py` | The whole morning run: make, send, alert |
+| `daily.py` | The whole morning run: make, send, alert, repair |
 | `make_paper.py` | Makes the paper. `--reuse` redraws the latest one |
 | `config.example.toml` | Settings to copy to `config.toml` |
 | `templates/` | The seven pages |

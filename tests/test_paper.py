@@ -233,6 +233,48 @@ class Retries(unittest.TestCase):
                 self.assertEqual(s.call_count, 1)
 
 
+class Repairs(unittest.TestCase):
+    def morning(self, *tries):
+        """Each try is the set of gaps, "no paper" or "no email". Returns (emails, alerts, exit code)."""
+        import daily
+        tries, now, emails, alerts = list(tries), [None], [], []
+        def run(script, limit, *options):
+            if script == "make_paper.py":
+                now[0] = tries.pop(0)
+                return now[0] != "no paper"
+            emails.append("--again" in options)
+            return now[0] != "no email"
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "config.toml").write_text("")
+            with mock.patch.multiple(daily, HERE=Path(d), run=run, gaps=lambda cfg: set() if now[0] == "no email" else now[0],
+                                     report=lambda cfg, problem=None: alerts.append(bool(problem)) or True), \
+                 mock.patch.object(daily.time, "sleep"), contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as end:
+                daily.main()
+        return emails, alerts, end.exception.code
+
+    def test_runs_until_complete(self):
+        gap, big = {"weather"}, {"weather", "calendar"}
+        self.assertEqual(self.morning(set()), ([False], [False], 0))
+        self.assertEqual(self.morning(gap, gap, set()), ([False, True], [False], 0))
+        self.assertEqual(self.morning(big, big, "no paper", big, gap), ([False, True], [False], 0))
+        self.assertEqual(self.morning(gap, gap, gap, gap, gap), ([False], [False], 0))
+        self.assertEqual(self.morning("no paper", "no email", set()), ([False, False], [True, False], 0))
+        self.assertEqual(self.morning(*["no paper"] * 5), ([], [True], 1))
+
+    def test_what_counts_as_a_gap(self):
+        import daily
+        today = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+        def gaps(**change):
+            with tempfile.TemporaryDirectory() as d, mock.patch.object(daily, "HERE", Path(d)):
+                (Path(d) / "papers" / today).mkdir(parents=True)
+                (Path(d) / "papers" / today / "edition.json").write_text(json.dumps({**SAMPLE, "missing": {}, "notices": [], **change}))
+                return daily.gaps({"timezone": "America/New_York"})
+        self.assertEqual(gaps(), set())
+        self.assertEqual(gaps(notices=["BBC did not load"], missing={"gmail": "Not connected yet."}), set())
+        self.assertEqual(gaps(weather=None, missing={"gmail": "Did not load today."}), {"weather", "gmail"})
+        self.assertEqual(gaps(notices=[f"{i} did not load" for i in range(8)]), {"news"})
+
+
 class Sending(unittest.TestCase):
     def test_trouble_after_acceptance_does_not_send_again(self):
         import send

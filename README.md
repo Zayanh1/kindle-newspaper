@@ -33,7 +33,7 @@ email and stocks, Claude edits them into seven short pages, and the result is em
 
 `daily.py` runs all of it.
 
-A run takes about a minute. If a source fails, the paper is printed without it and says so. If the AI fails twice, you
+A run takes about a minute. If a source fails, it is tried again for about four minutes. If it still fails, the paper is printed without it and says so. If the AI fails twice, you
 get plain headlines.
 
 ## What you need

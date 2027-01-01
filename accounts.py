@@ -19,8 +19,13 @@ READ = {
 }
 
 
-BUDGET = 240        # seconds for one account, retries included
+BUDGET = 300        # seconds for one account, retries included
+PAUSE = 20          # seconds before trying again
 LOCK = threading.Lock()
+
+
+class NotReady(RuntimeError):
+    """The connection did not come up or broke off. Worth another try."""
 
 
 def denied_tools(add=()):
@@ -87,20 +92,28 @@ def session(kind, instruction, model, limit):
                 p.kill()
             p.wait()
     if not ready:
-        raise RuntimeError(f"the {kind} connection is not available, it may need signing in again")
+        raise NotReady(f"the {kind} connection is not available, it may need signing in again")
     if not finished:
-        raise RuntimeError(f"the {kind} session did not finish")
+        raise NotReady(f"the {kind} session did not finish")
     return list(calls.values()), text, []
 
 
 def fetch(kind, instruction, stop, model="haiku", limit=100):
-    for _ in range(4):
+    locks = 0
+    while locks < 4:
         limit = min(limit, stop - time.monotonic())
         if limit < 5:
             raise RuntimeError(f"the {kind} connection took too long")
-        calls, text, extra = session(kind, instruction, model, limit)
+        try:
+            calls, text, extra = session(kind, instruction, model, limit)
+        except NotReady:
+            if time.monotonic() + PAUSE + 5 > stop:
+                raise
+            time.sleep(PAUSE)
+            continue
         if not extra:
             return calls, text
+        locks += 1
         # Tools the other account may read are blocked here too, since each session gets one account only.
         denied_tools(add=extra)
     raise RuntimeError("could not lock the session down to read tools")

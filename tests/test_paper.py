@@ -200,6 +200,39 @@ class AccountSession(unittest.TestCase):
             self.assertEqual(len(accounts.denied_tools()), 40)
 
 
+class Retries(unittest.TestCase):
+    def fetch(self, *results, until=1e12):
+        import collect
+        with mock.patch.object(collect.urllib.request, "urlopen", side_effect=results) as opened, \
+             mock.patch.object(collect.time, "sleep"), mock.patch.object(collect, "RETRY_UNTIL", until):
+            try:
+                return collect.fetch("https://example.com"), opened.call_count
+            except OSError:
+                return None, opened.call_count
+
+    def test_network_trouble_is_tried_again(self):
+        from urllib.error import HTTPError, URLError
+        down, good = URLError("getaddrinfo failed"), mock.MagicMock()
+        good.__enter__.return_value.read.return_value = b"ok"
+        status = lambda code: HTTPError("u", code, "x", {}, None)
+        self.assertEqual(self.fetch(down, down, good), (b"ok", 3))
+        self.assertEqual(self.fetch(status(429), status(503), good), (b"ok", 3))
+        self.assertEqual(self.fetch(status(404), good), (None, 1))
+        self.assertEqual(self.fetch(*[down] * 9), (None, 6))
+        self.assertEqual(self.fetch(down, good, until=0), (None, 1))
+
+    def test_account_connection_is_tried_again_but_a_wrong_tool_is_not(self):
+        import accounts, time
+        ok = (["call"], "DONE", [])
+        with mock.patch.object(accounts.time, "sleep"):
+            with mock.patch.object(accounts, "session", side_effect=[accounts.NotReady("x"), ok]):
+                self.assertEqual(accounts.fetch("gmail", "x", time.monotonic() + 99), (["call"], "DONE"))
+            with mock.patch.object(accounts, "session", side_effect=[RuntimeError("another tool"), ok]) as s:
+                with self.assertRaises(RuntimeError):
+                    accounts.fetch("gmail", "x", time.monotonic() + 99)
+                self.assertEqual(s.call_count, 1)
+
+
 class Sending(unittest.TestCase):
     def test_trouble_after_acceptance_does_not_send_again(self):
         import send

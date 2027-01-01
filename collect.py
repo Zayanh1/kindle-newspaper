@@ -1,8 +1,9 @@
 """Plain-code collectors, no AI. Every source runs at the same time; one that fails is reported, not fatal."""
-import html, re, ssl, urllib.request
+import html, re, ssl, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+from http.client import HTTPException
 import json
 
 import certifi
@@ -12,10 +13,22 @@ MAX_BYTES = 8_000_000
 TLS = ssl.create_default_context(cafile=certifi.where())     # some Python installs have no certificates of their own
 
 
+WAITS = (5, 15, 30, 60, 60)
+RETRY_UNTIL = time.monotonic() + 240        # shared by every source, so a long outage cannot use up the whole run
+
+
 def fetch(url, accept="*/*"):
+    """Tries again after network trouble, a busy server or a rate limit. Other refusals are final."""
     req = urllib.request.Request(url, headers={"User-Agent": "the-brief/1.0", "Accept": accept})
-    with urllib.request.urlopen(req, timeout=15, context=TLS) as r:
-        return r.read(MAX_BYTES)
+    for wait in (*WAITS, None):
+        try:
+            with urllib.request.urlopen(req, timeout=15, context=TLS) as r:
+                return r.read(MAX_BYTES)
+        except (OSError, HTTPException) as err:
+            final = isinstance(err, urllib.error.HTTPError) and err.code != 429 and err.code < 500
+            if final or wait is None or time.monotonic() + wait > RETRY_UNTIL:
+                raise
+        time.sleep(wait)
 
 
 def clean(text, limit):
